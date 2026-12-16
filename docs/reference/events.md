@@ -40,7 +40,7 @@ Every other event needs `toall` after it for now, as in `on join toall`. Without
 | [`role_delete`](#role_delete) | `on delete role` | When a role is deleted |
 | [`emoji_delete`](#emoji_delete) | `on delete emoji` | When an emoji is deleted |
 
-## `message`
+## message
 
 Runs when someone sends a message.
 
@@ -58,7 +58,7 @@ end
 | `event_guild` | The [server](/tusk/reference/types#server), when there is one |
 | `event_server` | The [server](/tusk/reference/types#server), when there is one |
 
-## `message_edit`
+## message_edit
 
 Runs when a message is edited.
 
@@ -77,7 +77,7 @@ end
 | `event_guild` | The [server](/tusk/reference/types#server), when there is one |
 | `event_server` | The [server](/tusk/reference/types#server), when there is one |
 
-## `reaction`
+## reaction
 
 Runs when someone reacts to a message.
 
@@ -93,7 +93,7 @@ end
 | `event_user` | The [user](/tusk/reference/types#user) |
 | `event_message` | The [message](/tusk/reference/types#message) |
 
-## `reaction_remove`
+## reaction_remove
 
 Runs when someone takes their reaction off a message.
 
@@ -109,7 +109,7 @@ end
 | `event_user` | The [user](/tusk/reference/types#user) |
 | `event_message` | The [message](/tusk/reference/types#message) |
 
-## `ready`
+## ready
 
 Runs once, when the bot has started and loaded every script.
 
@@ -121,7 +121,7 @@ end
 
 It sets no variables.
 
-## `join`
+## join
 
 Runs when a member joins a server.
 
@@ -136,7 +136,7 @@ end
 | `event_member` | The [user](/tusk/reference/types#user) |
 | `event_server` | The [server](/tusk/reference/types#server) |
 
-## `leave`
+## leave
 
 Runs when a member leaves a server.
 
@@ -151,7 +151,7 @@ end
 | `event_member` | The [user](/tusk/reference/types#user) |
 | `event_server` | The [server](/tusk/reference/types#server) |
 
-## `typing`
+## typing
 
 Runs when someone starts typing.
 
@@ -166,7 +166,7 @@ end
 | `event_channel` | The [channel](/tusk/reference/types#channel) |
 | `event_user` | The [user](/tusk/reference/types#user) |
 
-## `channel_create`
+## channel_create
 
 Runs when a channel is made.
 
@@ -181,7 +181,7 @@ end
 | `event_channel` | The [channel](/tusk/reference/types#channel) |
 | `event_server` | The [server](/tusk/reference/types#server) |
 
-## `role_create`
+## role_create
 
 Runs when a role is made.
 
@@ -196,7 +196,7 @@ end
 | `event_role` | The [role](/tusk/reference/types#role) |
 | `event_server` | The [server](/tusk/reference/types#server) |
 
-## `emoji_create`
+## emoji_create
 
 Runs when an emoji is added to a server.
 
@@ -211,7 +211,7 @@ end
 | `event_emoji` | The [emoji](/tusk/reference/types#emoji) |
 | `event_server` | The [server](/tusk/reference/types#server) |
 
-## `message_delete`
+## message_delete
 
 Runs when a message is deleted.
 
@@ -229,7 +229,7 @@ end
 | `event_guild` | The [server](/tusk/reference/types#server), when there is one |
 | `event_server` | The [server](/tusk/reference/types#server), when there is one |
 
-## `channel_delete`
+## channel_delete
 
 Runs when a channel is deleted.
 
@@ -244,7 +244,7 @@ end
 | `event_channel` | The [channel](/tusk/reference/types#channel) |
 | `event_server` | The [server](/tusk/reference/types#server) |
 
-## `role_delete`
+## role_delete
 
 Runs when a role is deleted.
 
@@ -259,7 +259,7 @@ end
 | `event_role` | The [role](/tusk/reference/types#role) |
 | `event_server` | The [server](/tusk/reference/types#server) |
 
-## `emoji_delete`
+## emoji_delete
 
 Runs when an emoji is deleted.
 

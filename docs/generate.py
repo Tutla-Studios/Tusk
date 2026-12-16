@@ -402,7 +402,8 @@ def slug(text):
 
 
 def entry_heading(e):
-    return ", ".join(f"`{n}`" for n in e["names"])
+    # headings stay plain text: the wiki's "On this page" outline drops inline code
+    return ", ".join(e["names"])
 
 
 def gen_effects():
@@ -518,7 +519,7 @@ def gen_types():
                "prints what was written.\n")
     for name in TYPE_ORDER:
         t = types[name]
-        out.append(f"## `{name}`\n")
+        out.append(f"## {name}\n")
         out.append(t["description"] + "\n")
         out.append("| Property | What it holds |")
         out.append("| --- | --- |")
@@ -641,7 +642,7 @@ def gen_events():
         # event_executor in main.py reads the author of the message passed with the event unless toall
         # is set, and only the message event passes one; drop this once that is fixed
         written = syntax if key in passes_message else syntax + " toall"
-        sec = [f"## `{key}`\n", f"Runs {desc}.\n", f"```lua\n{written}\n    ...\nend\n```\n"]
+        sec = [f"## {key}\n", f"Runs {desc}.\n", f"```lua\n{written}\n    ...\nend\n```\n"]
         vs = variables[key]
         if vs:
             sec.append("| Variable | What it holds |")

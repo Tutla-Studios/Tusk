@@ -12,7 +12,7 @@ Most of what a script works with on Discord is an object with properties: a mess
 
 An object can also be used as a plain value, where it stands for the one thing about it you most likely want. A message used as text is its content, so `print event_message` prints what was written.
 
-## `message`
+## message
 
 A message on Discord. Used as text, a message is its content.
 
@@ -38,7 +38,7 @@ A message on Discord. Used as text, a message is its content.
 
 Made by `MessageClass` (`tusk.discord_classes`).
 
-## `user`
+## user
 
 A Discord user. Someone in a server is also a member, which gives them the member properties below. Used as text, a user is their name.
 
@@ -63,7 +63,7 @@ A Discord user. Someone in a server is also a member, which gives them the membe
 
 Made by `UserClass` (`tusk.discord_classes`).
 
-## `server`
+## server
 
 A Discord server, which discord.py calls a guild. Used as text, a server is its name. The server an event gives you as `event_server` has a few more properties, marked below.
 
@@ -93,7 +93,7 @@ A Discord server, which discord.py calls a guild. Used as text, a server is its 
 
 Made by `GuildClass` (`tusk.discord_classes`).
 
-## `channel`
+## channel
 
 A channel in a server, or a direct message. Used as text, a channel is its name.
 
@@ -111,7 +111,7 @@ A channel in a server, or a direct message. Used as text, a channel is its name.
 
 Made by `ChannelClass` (`tusk.discord_classes`).
 
-## `category`
+## category
 
 A category of channels in a server. Used as text, a category is its name.
 
@@ -125,7 +125,7 @@ A category of channels in a server. Used as text, a category is its name.
 
 Made by `CategoryClass` (`tusk.discord_classes`).
 
-## `role`
+## role
 
 A role in a server. Used as text, a role is its name.
 
@@ -142,7 +142,7 @@ A role in a server. Used as text, a role is its name.
 
 Made by `RoleClass` (`tusk.discord_classes`).
 
-## `emoji`
+## emoji
 
 An emoji, either a server's own or one of Discord's built in ones.
 
@@ -160,7 +160,7 @@ An emoji, either a server's own or one of Discord's built in ones.
 
 Made by `EmojiClass` (`tusk.discord_classes`).
 
-## `reaction`
+## reaction
 
 A reaction on a message. Used as text, a reaction is its emoji.
 
@@ -170,7 +170,7 @@ A reaction on a message. Used as text, a reaction is its emoji.
 
 Made by `ReactionClass` (`tusk.discord_classes`).
 
-## `attachment`
+## attachment
 
 A file on a message, or one made with `create attachment` to send. Used as text, an attachment is its file name.
 
@@ -187,7 +187,7 @@ A file on a message, or one made with `create attachment` to send. Used as text,
 
 Made by `AttachmentClass` (`tusk.discord_classes`).
 
-## `context`
+## context
 
 What a slash command was run from. A command made with a `.tuskcmd` file gets it as `ctx`, and you can send to it to answer the command.
 
@@ -201,7 +201,7 @@ What a slash command was run from. A command made with a `.tuskcmd` file gets it
 
 Made by `ContextClass` (`tusk.discord_classes`).
 
-## `response`
+## response
 
 What a [request](/tusk/reference/effects#request) gets back from a website. Used as text, a response is its body.
 

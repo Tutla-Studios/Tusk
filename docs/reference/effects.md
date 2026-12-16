@@ -48,7 +48,7 @@ In the syntax below, words in `<angle brackets>` stand for a value you fill in, 
 
 ## The basics
 
-### `set`
+### set
 
 Stores a value in a variable, making the variable if it does not exist yet. The name can be a property of another variable, written with `'s`, and an ordinal number picks one item of a list. After a set, the value is also in the variables `it` and `this`.
 
@@ -66,7 +66,7 @@ set 2nd item in fruits to "banana"
 
 Runs in `SetNode` (`tusk.nodes.effects.set`).
 
-### `print`
+### print
 
 Writes a value to the console the bot runs in. It is meant for testing: nobody on Discord sees it.
 
@@ -81,7 +81,7 @@ print 2 + 2
 
 Runs in `EffectNode` (`tusk.nodes.effect`).
 
-### `wait`
+### wait
 
 Pauses the script for a number of seconds before going on. A time unit after the number is read as that many of it, so `wait 2 minutes` waits 120 seconds.
 
@@ -97,7 +97,7 @@ send "Go!" to event_channel
 
 Runs in `EffectNode` (`tusk.nodes.effect`).
 
-### `input`
+### input
 
 Asks a question in the console the script runs in and gives back what was typed. It only makes sense when you run a script by hand with compile.py, since a bot has nobody at its console.
 
@@ -113,7 +113,7 @@ set age to convert input "How old are you? " to NUMBER
 
 Runs in `InputNode` (`tusk.nodes.effects.input_`).
 
-### `delete`
+### delete
 
 Deletes a file, or a message, channel, category or emoji on Discord. Deleting something on Discord needs the bot to have the permission for it.
 
@@ -135,7 +135,7 @@ end
 
 Runs in `DelNode` (`tusk.nodes.del_`).
 
-### `import`
+### import
 
 Runs another script and brings in its variables and functions, so you can keep functions you use in several bots in one file. The path is read from the scripts folder: dots can stand for slashes and the `.tusk` ending can be left off.
 
@@ -152,7 +152,7 @@ Runs in `ImportNode` (`tusk.nodes.base.import_`).
 
 ## Text and lists
 
-### `add`
+### add
 
 Adds an item to the end of a list. Given a number or text instead of a list, it adds the two together. To add a key to a TSON object, add an object holding just that key.
 
@@ -170,7 +170,7 @@ set user to add {"name": "john"} to user
 
 Runs in `AddNode` (`tusk.nodes.effects.string_list_common`).
 
-### `remove`
+### remove
 
 Takes an item out of a list, or a key out of a TSON object. You can name the item, or give its position: a number counts from 1, and an ordinal like `2nd` works too.
 
@@ -189,7 +189,7 @@ remove item number 1 from fruits
 
 Runs in `RemoveNode` (`tusk.nodes.effects.string_list_common`).
 
-### `split`
+### split
 
 Splits text into a list of words, or at every place a separator appears. With `from` and `till` it cuts a piece out of the text instead, counting characters from 0.
 
@@ -209,7 +209,7 @@ set first to split "TuSK rocks" from 0 till 4
 
 Runs in `SplitNode` (`tusk.nodes.effects.string_list_common`).
 
-### `replace`
+### replace
 
 Replaces every match in some text, or every matching item of a list. On a TSON object it sets the key to the new value.
 
@@ -225,7 +225,7 @@ set clean to replace "bad word" with "****" in event_message's content
 
 Runs in `ReplaceNode` (`tusk.nodes.effects.string_list_common`).
 
-### `length`
+### length
 
 Counts the characters of some text or the items of a list.
 
@@ -243,7 +243,7 @@ end
 
 Runs in `LengthNode` (`tusk.nodes.effects.string_list_common`).
 
-### `convert`
+### convert
 
 Turns a value into another type, like text into a number. The types are `NUMBER`, `STRING`, `BOOL`, `BOOLEAN`, `LIST`, `TSON` and `NOTHING`.
 
@@ -260,7 +260,7 @@ print convert 7 to STRING + " days"
 
 Runs in `ConvertNode` (`tusk.nodes.effects.types_`).
 
-### `index`
+### index
 
 Finds where an item is in a list, or where some text starts in other text. Positions count from 1. On a TSON object it gives the position of a key.
 
@@ -276,7 +276,7 @@ print index "c" in ["a", "b", "c"]
 
 Runs in `IndexNode` (`tusk.nodes.effects.string_list_common`).
 
-### `random`
+### random
 
 Picks something at random: a whole number between two numbers (both included), an item of a list, a character of some text, or any letter.
 
@@ -299,7 +299,7 @@ Runs in `RandomNode` (`tusk.nodes.effects.random_`).
 
 ## Files
 
-### `read`
+### read
 
 Reads a whole file as text. The path is from the folder TuSK runs in.
 
@@ -315,7 +315,7 @@ print read "notes.txt"
 
 Runs in `ReadNode` (`tusk.nodes.effects.fs`).
 
-### `write`
+### write
 
 Writes text to a file, making the file if it does not exist and replacing what was in it if it does.
 
@@ -329,7 +329,7 @@ write "Hello!" to "notes.txt"
 
 Runs in `WriteNode` (`tusk.nodes.effects.fs`).
 
-### `rename`
+### rename
 
 Renames or moves a file.
 
@@ -345,7 +345,7 @@ rename "notes.txt" to "old-notes.txt"
 
 Runs in `RenameNode` (`tusk.nodes.effects.fs`).
 
-### `json`
+### json
 
 Reads and writes TSON, which is TuSK's name for JSON. `jsloads` turns JSON text into an object and `jsdumps` turns an object into JSON text. `jsload` reads a JSON file, and `jsave` writes JSON text to a file.
 
@@ -367,7 +367,7 @@ Runs in `JsonNode` (`tusk.nodes.effects.json_`).
 
 ## Running code
 
-### `shell`
+### shell
 
 Runs a command in the shell of the machine the bot runs on and gives back what it printed. With `capture` the command prints straight to the console instead.
 
@@ -384,7 +384,7 @@ print shell "ls"
 
 Runs in `ShellNode` (`tusk.nodes.effects.exec_`).
 
-### `python`
+### python
 
 Runs Python code. With `capture`, what the code prints is given back as text instead of going to the console.
 
@@ -403,7 +403,7 @@ Runs in `PythonNode` (`tusk.nodes.effects.exec_`).
 
 ## The web
 
-### `request`
+### request
 
 Sends a GET or POST request to a web address. After `with` you can pass `headers`, `tson` (a JSON body), `params`, `cookies`, `data` and `files`, joined with `and`.
 
@@ -425,7 +425,7 @@ Runs in `RequestNode` (`tusk.nodes.effects.requests_`).
 
 ## Databases
 
-### `setDBData`, `getDBData`, `deleteDBData`, `getDB`, `printDB`, `deleteDB`, `createDB`
+### setDBData, getDBData, deleteDBData, getDB, printDB, deleteDB, createDB
 
 Stores data that stays after the bot restarts. Every database has an id: a name, a number, or a Discord object like a user or a server, which uses its id. So `setDBData for event_user` keeps data for that one user. `for` is optional.
 
@@ -455,7 +455,7 @@ Runs in `DBNode` (`tusk.nodes.effects.db`).
 
 ## Messages
 
-### `send`, `edit`, `reply`
+### send, edit, reply
 
 Sends a message to a channel or a user, edits a message the bot sent, or replies to a message. A reply can carry files after a second `with`, as paths or attachments.
 
@@ -482,7 +482,7 @@ Runs in `MessageNode` (`tusk.nodes.discord.effects.messages_`).
 
 ## Servers, channels and roles
 
-### `create`
+### create
 
 Makes a text channel or a role in a server, or an attachment from a file to send later. A role can be given a color after `with`.
 
@@ -501,7 +501,7 @@ set vip to create role named "VIP" in event_server with color purple
 
 Runs in `CreateNode` (`tusk.nodes.discord.effects.create`).
 
-### `allow`, `disallow`
+### allow, disallow
 
 Gives or takes away a [permission](/tusk/reference/permissions) for a role or a member. A member can only get a permission in a channel, category or server named after `in`; a role without `in` gets it everywhere.
 
@@ -518,7 +518,7 @@ disallow user event_user to send_messages in channel event_channel
 
 Runs in `AllowNode` (`tusk.nodes.discord.effects.permissions_`).
 
-### `change`
+### change
 
 Changes a setting of a channel, server, category, role or member. The settings are `name`, `topic`, `slowmode`, `rate_limit`, `position`, `sync_permissions`, `category`, `nsfw`, `color`, `mentionable` and, for members, `nick`. A reason after `because` shows in the server's audit log.
 
@@ -538,7 +538,7 @@ change slowmode of channel event_channel to 10 because "Too fast"
 
 Runs in `ChangeNode` (`tusk.nodes.discord.effects.change`).
 
-### `grant`, `revoke`
+### grant, revoke
 
 Gives a role to a member or takes it away. The bot's own role has to be above the role it hands out.
 
@@ -558,7 +558,7 @@ Runs in `RoleNode` (`tusk.nodes.discord.effects.roles`).
 
 ## Moderation
 
-### `kick`
+### kick
 
 Kicks a member out of their server. They can join again with an invite.
 
@@ -573,7 +573,7 @@ kick event_user because "Breaking the rules"
 
 Runs in `KickNode` (`tusk.nodes.discord.effects.admin`).
 
-### `ban`
+### ban
 
 Bans a member from their server, so they cannot join again until they are unbanned.
 
@@ -588,7 +588,7 @@ ban event_user because "Raiding"
 
 Runs in `BanNode` (`tusk.nodes.discord.effects.admin`).
 
-### `unban`
+### unban
 
 Lifts the ban on a user in a server.
 
@@ -603,7 +603,7 @@ unban 123456789012345678 in event_server because "Appeal accepted"
 
 Runs in `UnbanNode` (`tusk.nodes.discord.effects.admin`).
 
-### `timeout`
+### timeout
 
 Times a member out, so they cannot talk for a while. A reason after `because` shows in the audit log.
 
