@@ -22,9 +22,11 @@ Wait wait wait... before you click away, see why TuSK is better than its competi
 
 # How to use/install
 
-[Installation](https://github.com/TutlaMC/TuSK/blob/main/docs/install.md)
-[Use/API Reference](https://github.com/TutlaMC/TuSK/blob/main/docs/home.md)
-[Grammar](https://github.com/TutlaMC/TuSK/blob/main/grammar.txt)
+- [Installation](https://wiki.tutla.net/tusk/install)
+- [Scripting](https://wiki.tutla.net/tusk/scripting)
+- [Reference](https://wiki.tutla.net/tusk/reference): every effect, event and type, built from the code
+
+The docs live in [docs/](https://github.com/Tutla-Studios/Tusk/tree/main/docs) and are published on [wiki.tutla.net/tusk](https://wiki.tutla.net/tusk). The reference pages are generated: after changing an effect, an event or a type, run `python3 docs/generate.py`.
 
 # Why is it better than x?
 

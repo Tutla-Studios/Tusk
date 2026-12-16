@@ -1,0 +1,35 @@
+{
+    "github": "https://github.com/Tutla-Studios/Tusk",
+    "website": "https://tusk.tutla.net",
+    "faq": {
+        "What is TuSK?": "TuSK is an English like language for making Discord bots. You write skripts, and TuSK runs them as your bot.",
+        "Do I need to know how to code?": "No. TuSK was made to be simple, so it is a good first language. Start with the basics and build up from there.",
+        "Where do my scripts go?": "In the scripts folder of your TuSK install, as .tusk files. A file whose name starts with -- is skipped.",
+        "Can I test a script without starting the bot?": "Yes. Run python src/compile.py with the path of your script. Discord effects will not work there, everything else does."
+    },
+    "Introduction": "/tusk/",
+    "Getting started": {
+        "Installation": "/tusk/install",
+        "Setting up your bot": "/tusk/setup",
+        "Scripting": "/tusk/scripting"
+    },
+    "The language": {
+        "Tokens": "/tusk/basic/tokens",
+        "Expressions": "/tusk/basic/expressions",
+        "Variables": "/tusk/basic/variable",
+        "Effects": "/tusk/basic/effects",
+        "If statements": "/tusk/basic/if",
+        "Loops": "/tusk/basic/loops",
+        "Functions": "/tusk/basic/functions"
+    },
+    "Reference": {
+        "Overview": "/tusk/reference",
+        "Effects": "/tusk/reference/effects",
+        "Events": "/tusk/reference/events",
+        "Types": "/tusk/reference/types",
+        "Permissions": "/tusk/reference/permissions",
+        "Values": "/tusk/reference/values"
+    },
+    "Packages (Wimp)": "/tusk/wimp",
+    "Modding TuSK": "/tusk/modding"
+}

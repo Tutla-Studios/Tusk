@@ -2,6 +2,15 @@ from tusk.node import Node
 from tusk.token import Token
 from tusk.discord_classes import *
 class TimeoutNode(Node):
+    """
+    @tusk.effect timeout
+    Times a member out, so they cannot talk for a while. A reason after `because` shows in the audit log.
+    @tusk.group moderation
+    @tusk.syntax timeout <member> for <time>
+    @tusk.syntax timeout <member> for <time> because <reason>
+    @tusk.example
+        timeout event_user for 10 minutes because "Spam"
+    """
     def __init__(self, token: Token):
         self.token = token
         self.interpreter = token.interpreter
@@ -28,6 +37,15 @@ class TimeoutNode(Node):
         await user.timeout(reason=reason,until=time)
 
 class KickNode(Node):
+    """
+    @tusk.effect kick
+    Kicks a member out of their server. They can join again with an invite.
+    @tusk.group moderation
+    @tusk.syntax kick <member>
+    @tusk.syntax kick <member> because <reason>
+    @tusk.example
+        kick event_user because "Breaking the rules"
+    """
     def __init__(self, token: Token):
         self.token = token
         self.interpreter = token.interpreter
@@ -46,6 +64,15 @@ class KickNode(Node):
         await user.kick(reason=reason)
 
 class BanNode(Node):
+    """
+    @tusk.effect ban
+    Bans a member from their server, so they cannot join again until they are unbanned.
+    @tusk.group moderation
+    @tusk.syntax ban <member>
+    @tusk.syntax ban <member> because <reason>
+    @tusk.example
+        ban event_user because "Raiding"
+    """
     def __init__(self, token: Token):
         self.token = token
         self.interpreter = token.interpreter
@@ -64,6 +91,15 @@ class BanNode(Node):
         await user.ban(reason=reason)
 
 class UnbanNode(Node):
+    """
+    @tusk.effect unban
+    Lifts the ban on a user in a server.
+    @tusk.group moderation
+    @tusk.syntax unban <user> in <server>
+    @tusk.syntax unban <user> in <server> because <reason>
+    @tusk.example
+        unban 123456789012345678 in event_server because "Appeal accepted"
+    """
     def __init__(self, token: Token):
         self.token = token
         self.interpreter = token.interpreter

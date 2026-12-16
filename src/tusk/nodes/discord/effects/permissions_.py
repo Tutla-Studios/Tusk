@@ -4,6 +4,19 @@ from tusk.discord_classes import *
 from tusk.lexer import PermissionNames
 
 class AllowNode(Node):
+    """
+    @tusk.effect allow disallow
+    Gives or takes away a [permission](/tusk/reference/permissions) for a role or a member. A member can
+    only get a permission in a channel, category or server named after `in`; a role without `in` gets it
+    everywhere.
+    @tusk.group server
+    @tusk.syntax allow role <role> to <permission>
+    @tusk.syntax allow user <member> to <permission> in channel <channel>
+    @tusk.syntax disallow role <role> to <permission> in category <category>
+    @tusk.syntax disallow user <member> to <permission> in server <server>
+    @tusk.example
+        disallow user event_user to send_messages in channel event_channel
+    """
     def __init__(self, token: Token):
         self.token = token
         self.interpreter = token.interpreter

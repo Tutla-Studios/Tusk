@@ -6,6 +6,29 @@ from tusk.node import Node
 from tusk.discord_classes import quick_convert_dsc, is_discord_object, is_tusk_object
 
 class DBNode(Node):
+    """
+    @tusk.effect setDBData getDBData deleteDBData getDB printDB deleteDB createDB
+    Stores data that stays after the bot restarts. Every database has an id: a name, a number, or a
+    Discord object like a user or a server, which uses its id. So `setDBData for event_user` keeps data for
+    that one user. `for` is optional.
+    @tusk.group databases
+    @tusk.syntax createDB for <id>
+    @tusk.syntax setDBData for <id> <key> <value>
+    @tusk.syntax getDBData for <id> <key>
+    @tusk.syntax deleteDBData for <id> <key>
+    @tusk.syntax getDB for <id>
+    @tusk.syntax printDB for <id>
+    @tusk.syntax deleteDB for <id>
+    @tusk.returns the value for getDBData, the whole database for getDB and printDB
+    @tusk.example
+        on message
+            set count to getDBData for event_user "messages"
+            if count is nothing then
+                set count to 0
+            end
+            setDBData for event_user "messages" count + 1
+        end
+    """
     def __init__(self, token: Token):
         self.token = token
         self.interpreter = token.interpreter

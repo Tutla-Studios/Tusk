@@ -5,6 +5,15 @@ from tusk.nodes.expressions import ExpressionNode
 import os
 
 class ReadNode(Node):
+    """
+    @tusk.effect read
+    Reads a whole file as text. The path is from the folder TuSK runs in.
+    @tusk.group files
+    @tusk.syntax read <path>
+    @tusk.returns the text of the file
+    @tusk.example
+        print read "notes.txt"
+    """
     def __init__(self, token: Token):
         self.interpreter = token.interpreter
         self.token = token
@@ -15,6 +24,14 @@ class ReadNode(Node):
         return self
 
 class WriteNode(Node):
+    """
+    @tusk.effect write
+    Writes text to a file, making the file if it does not exist and replacing what was in it if it does.
+    @tusk.group files
+    @tusk.syntax write <text> to <path>
+    @tusk.example
+        write "Hello!" to "notes.txt"
+    """
     def __init__(self, token: Token):
         self.interpreter = token.interpreter
         self.token = token
@@ -28,6 +45,15 @@ class WriteNode(Node):
         return self
 
 class RenameNode(Node):
+    """
+    @tusk.effect rename
+    Renames or moves a file.
+    @tusk.group files
+    @tusk.syntax rename <path> to <new path>
+    @tusk.returns the new path
+    @tusk.example
+        rename "notes.txt" to "old-notes.txt"
+    """
     def __init__(self, token: Token):
         self.interpreter = token.interpreter
         self.token = token

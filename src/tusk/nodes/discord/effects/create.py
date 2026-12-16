@@ -6,6 +6,19 @@ from tusk.token import Token
 from tusk.discord_classes import *
 
 class CreateNode(Node):
+    """
+    @tusk.effect create
+    Makes a text channel or a role in a server, or an attachment from a file to send later. A role can be
+    given a color after `with`.
+    @tusk.group server
+    @tusk.syntax create channel named <name> in <server>
+    @tusk.syntax create role named <name> in <server>
+    @tusk.syntax create role named <name> in <server> with color <color>
+    @tusk.syntax create attachment named <file name> as <path>
+    @tusk.returns the [channel](/tusk/reference/types#channel), [role](/tusk/reference/types#role) or [attachment](/tusk/reference/types#attachment) it made
+    @tusk.example
+        set vip to create role named "VIP" in event_server with color purple
+    """
     def __init__(self, token: Token):
         self.token = token
         self.interpreter = token.interpreter

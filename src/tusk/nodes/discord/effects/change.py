@@ -3,6 +3,22 @@ from tusk.node import Node
 from tusk.token import Token
 from tusk.discord_classes import to_discord_object
 class ChangeNode(Node):
+    """
+    @tusk.effect change
+    Changes a setting of a channel, server, category, role or member. The settings are `name`, `topic`,
+    `slowmode`, `rate_limit`, `position`, `sync_permissions`, `category`, `nsfw`, `color`, `mentionable` and,
+    for members, `nick`. A reason after `because` shows in the server's audit log.
+    @tusk.group server
+    @tusk.syntax change <setting> of channel <channel> to <value>
+    @tusk.syntax change <setting> of server <server> to <value>
+    @tusk.syntax change <setting> of category <category> to <value>
+    @tusk.syntax change <setting> of role <role> to <value>
+    @tusk.syntax change nick of user <member> to <value>
+    @tusk.syntax change <setting> of ... to <value> because <reason>
+    @tusk.example
+        change topic of channel event_channel to "Be nice"
+        change slowmode of channel event_channel to 10 because "Too fast"
+    """
     def __init__(self, token: Token):
         self.token = token
         self.interpreter = token.interpreter

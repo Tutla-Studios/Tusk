@@ -2,6 +2,17 @@ from tusk.node import Node
 from tusk.token import Token
 import os
 class ImportNode(Node):
+    """
+    @tusk.effect import
+    Runs another script and brings in its variables and functions, so you can keep functions you use in
+    several bots in one file. The path is read from the scripts folder: dots can stand for slashes and the
+    `.tusk` ending can be left off.
+    @tusk.group basics
+    @tusk.syntax import <path>
+    @tusk.example
+        import "library"
+        print addNumbers 2 3
+    """
     def __init__(self, token: Token):
         self.token = token
 

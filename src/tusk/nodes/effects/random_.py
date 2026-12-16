@@ -2,6 +2,21 @@ from tusk.node import Node
 from tusk.token import Token
 import random
 class RandomNode(Node):
+    """
+    @tusk.effect random
+    Picks something at random: a whole number between two numbers (both included), an item of a list, a
+    character of some text, or any letter.
+    @tusk.group text
+    @tusk.syntax random number between <number> and <number>
+    @tusk.syntax random item of <list>
+    @tusk.syntax random character
+    @tusk.syntax random character of <text>
+    @tusk.syntax random letter
+    @tusk.returns the number, item, character or letter it picked
+    @tusk.example
+        set roll to random number between 1 and 6
+        print random item of ["rock", "paper", "scissors"]
+    """
     def __init__(self, token: Token):
         self.token = token
         self.interpreter = token.interpreter

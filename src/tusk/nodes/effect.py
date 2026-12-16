@@ -7,6 +7,31 @@ from tusk.token import Token
 from tusk.nodes.expressions import ExpressionNode
 from tusk.nodes.del_ import DelNode
 class EffectNode(Node):
+    """
+    Runs one effect: the word at the start of a line that does something. Most effects hand the work to a
+    node of their own, which the chain of ifs in create() imports; print and wait are run right here.
+
+    Every effect is documented in the docstring of the class that runs it, and docs/generate.py builds the
+    effects reference from those docstrings. See the top of that script for the tags.
+
+    @tusk.effect print
+    Writes a value to the console the bot runs in. It is meant for testing: nobody on Discord sees it.
+    @tusk.group basics
+    @tusk.syntax print <value>
+    @tusk.example
+        print "The bot is running"
+        print 2 + 2
+
+    @tusk.effect wait
+    Pauses the script for a number of seconds before going on. A time unit after the number is read as
+    that many of it, so `wait 2 minutes` waits 120 seconds.
+    @tusk.group basics
+    @tusk.syntax wait <seconds>
+    @tusk.example
+        send "Starting in 5 seconds" to event_channel
+        wait 5 seconds
+        send "Go!" to event_channel
+    """
     def __init__(self, token: Token):
         self.token = token
         self.interpreter = token.interpreter

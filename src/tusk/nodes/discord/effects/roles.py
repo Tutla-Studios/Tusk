@@ -3,6 +3,18 @@ from tusk.token import Token
 from tusk.discord_classes import *
 
 class RoleNode(Node):
+    """
+    @tusk.effect grant revoke
+    Gives a role to a member or takes it away. The bot's own role has to be above the role it hands out.
+    @tusk.group server
+    @tusk.syntax grant <member> <role> in
+    @tusk.syntax revoke <member> <role> in
+    @tusk.example
+        on join toall
+            set member_role to get role "Member" in event_server
+            grant event_member member_role in
+        end
+    """
     def __init__(self, token: Token):
         self.token = token
         self.interpreter = token.interpreter

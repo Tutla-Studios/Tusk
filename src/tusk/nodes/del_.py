@@ -5,6 +5,23 @@ from tusk.discord_classes import to_discord_object
 import os
 
 class DelNode(Node):
+    """
+    @tusk.effect delete
+    Deletes a file, or a message, channel, category or emoji on Discord. Deleting something on Discord
+    needs the bot to have the permission for it.
+    @tusk.group basics
+    @tusk.syntax delete file <path>
+    @tusk.syntax delete message <message>
+    @tusk.syntax delete channel <channel>
+    @tusk.syntax delete category <category>
+    @tusk.syntax delete emoji <emoji>
+    @tusk.example
+        on message
+            if event_message's content is "!clear"
+                delete message event_message
+            end
+        end
+    """
     def __init__(self, token: Token):
         self.interpreter = token.interpreter
         self.token = token

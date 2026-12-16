@@ -8,6 +8,25 @@ import asyncio
 import discord
 
 class MessageNode(Node):
+    """
+    @tusk.effect send edit reply
+    Sends a message to a channel or a user, edits a message the bot sent, or replies to a message. A
+    reply can carry files after a second `with`, as paths or attachments.
+    @tusk.group messages
+    @tusk.syntax send <text> to <channel or user>
+    @tusk.syntax edit <message> to <text>
+    @tusk.syntax reply to <message> with <text>
+    @tusk.syntax reply to <message> with <text> with file as <file>
+    @tusk.returns the [message](/tusk/reference/types#message) that was sent or edited
+    @tusk.example
+        on message
+            if event_message's content is "ping" then
+                set sent to reply to event_message with "Pong!"
+                wait 2 seconds
+                edit sent to "Pong! (edited)"
+            end
+        end
+    """
     def __init__(self, token: Token,reply=False):
         self.interpreter = token.interpreter
         self.token = token

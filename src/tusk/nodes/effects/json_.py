@@ -4,6 +4,21 @@ from tusk.node import Node
 from tusk.token import Token
 
 class JsonNode(Node):
+    """
+    @tusk.effect json
+    Reads and writes TSON, which is TuSK's name for JSON. `jsloads` turns JSON text into an object and
+    `jsdumps` turns an object into JSON text. `jsload` reads a JSON file, and `jsave` writes JSON text to a
+    file.
+    @tusk.group files
+    @tusk.syntax json jsloads <text>
+    @tusk.syntax json jsdumps <object>
+    @tusk.syntax json jsload <path>
+    @tusk.syntax json jsave <path> <text>
+    @tusk.returns the object or text, for jsloads, jsdumps and jsload
+    @tusk.example
+        set settings to json jsload "settings.json"
+        print json jsdumps {"prefix": "!"}
+    """
     def __init__(self, token: Token):
         self.token = token
         self.interpreter = token.interpreter
