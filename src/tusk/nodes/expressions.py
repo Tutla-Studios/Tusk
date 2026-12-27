@@ -5,6 +5,36 @@ from tusk.nodes.base.name import NameNode
 from tusk.nodes.base.function import ExecuteFunctionNode
 
 import asyncio
+import contextlib
+
+
+@contextlib.contextmanager
+def no_comparisons(interpreter, on=True):
+    """While on, expressions leave comparisons (is, <, ...) to the expression around them."""
+    before = getattr(interpreter, "_no_comparisons", False)
+    interpreter._no_comparisons = on
+    try:
+        yield
+    finally:
+        interpreter._no_comparisons = before
+
+
+def _operate(op, a, b, interpreter):
+    if op == "+":
+        return a + b
+    if op == "-":
+        return a - b
+    if op == "*":
+        return a * b
+    if op == "/":
+        return a / b
+    if op == "%":
+        return a % b
+    if op == "^":
+        return int(a) ^ int(b)
+    interpreter.error("InvalidOperator", f"Unknown operator {op}")
+
+
 class FactorNode(Node):
     def __init__(self, value:Token, rules=[]):
         super().__init__("1n", "FactorNode", [value], auto_eval=True)
@@ -56,11 +86,14 @@ class FactorNode(Node):
                     self.value = await get_type_(self.interpreter.next_token())
             elif self.value.value == "get":
                 from tusk.nodes.effects.get_ import GetNode
-                self.value = (await GetNode(self.value).create()).value
+                with no_comparisons(self.interpreter):
+                    self.value = (await GetNode(self.value).create()).value
                         
         elif self.value.type == "EFFECT":
             from tusk.nodes.effect import EffectNode
-            self.value = (await EffectNode(self.value).create()).value 
+            # In `if split c from 0 till 6 is "!poll "`, the `is` belongs to the if, not to the 6.
+            with no_comparisons(self.interpreter):
+                self.value = (await EffectNode(self.value).create()).value 
                 
                 
         elif self.value.type == "IDENTIFIER":
@@ -94,8 +127,9 @@ class FactorNode(Node):
             self.interpreter.expect_token("RIGHT_CURLY")
             self.value = dct
         elif self.value.type == "LEFT_PAR":
-            self.value = (await ExpressionNode(self.interpreter.next_token()).create()).value
-            self.interpreter.next_token()
+            with no_comparisons(self.interpreter, False):
+                self.value = (await ExpressionNode(self.interpreter.next_token()).create()).value
+            self.interpreter.expect_token("RIGHT_PAR")
         elif self.value.type == "LEFT_SQUARE":
             list_ = []
             while self.interpreter.get_next_token().type != "RIGHT_SQUARE":
@@ -141,23 +175,13 @@ class TermNode(Node):
 
     async def create(self):
         self.interpreter.debug_msg(self.factor, "<- term (node) start")
-        tkn1 = await FactorNode(self.factor,rules=self.rules).create()
-        
-        if self.interpreter.get_next_token().type == "OPERATOR":
-            operator = self.interpreter.get_next_token()
-            if operator.value in ["*","/","**","^"]:
-                operator = self.interpreter.next_token()
-                tkn2 = await ExpressionNode(self.interpreter.next_token()).create()
-                if operator.value == "*":
-                    self.value = tkn1.value * tkn2.value
-                elif operator.value == "/":
-                    self.value = tkn1.value / tkn2.value
-                elif operator.value == "^":
-                    self.value = int(tkn1.value)^int(tkn2.value)
-            else:
-                self.value = tkn1.value
-        else:
-            self.value = tkn1.value
+        value = (await FactorNode(self.factor,rules=self.rules).create()).value
+        # Left to right, so 8 / 2 * 2 is 8, and before + and -, so 1 + 2 * 3 is 7.
+        while self.interpreter.get_next_token().type == "OPERATOR" and self.interpreter.get_next_token().value in ["*","/","%","^"]:
+            operator = self.interpreter.next_token()
+            right = (await FactorNode(self.interpreter.next_token(),rules=self.rules).create()).value
+            value = _operate(operator.value, value, right, self.interpreter)
+        self.value = value
         self.interpreter.debug_msg("term", "<- term (node) end")
         return self
 
@@ -177,16 +201,11 @@ class ExpressionNode(Node):
                 self.interpreter.current_token = Token("NUMBER",int(self.token.value+e),self.interpreter)
                 self.token = self.interpreter.current_token
 
-        tkn1 = await TermNode(self.token,rules=self.rules).create()
-        if self.token.interpreter.get_next_token().type in ["OPERATOR", "COMPARISION"]:
+        tkn1 = await self.arithmetic(self.token)
+        if self.interpreter.get_next_token().type == "COMPARISION" and not getattr(self.interpreter, "_no_comparisons", False):
             operator = self.interpreter.next_token()
-            tkn2 = await ExpressionNode(self.interpreter.next_token(),rules=self.rules).create()
-            if operator.type == "OPERATOR":
-                if operator.value == "+":
-                    self.value = tkn1.value + tkn2.value
-                elif operator.value == "-":
-                    self.value = tkn1.value - tkn2.value
-            elif operator.type == "COMPARISION":
+            tkn2 = await self.arithmetic(self.interpreter.next_token())
+            if True:
                 if operator.value == "<":
                     self.value = tkn1.value < tkn2.value
                 elif operator.value == ">":
@@ -207,3 +226,14 @@ class ExpressionNode(Node):
             self.type="1en"
         self.interpreter.debug_msg(self.interpreter.current_token,self.value, "<- expr (node) end")
         return self
+
+    async def arithmetic(self, token):
+        """Terms joined by + and -, worked out left to right, so 10 - 2 - 3 is 5."""
+        term = await TermNode(token,rules=self.rules).create()
+        value = term.value
+        while self.interpreter.get_next_token().type == "OPERATOR" and self.interpreter.get_next_token().value in ["+","-"]:
+            operator = self.interpreter.next_token()
+            right = (await TermNode(self.interpreter.next_token(),rules=self.rules).create()).value
+            value = _operate(operator.value, value, right, self.interpreter)
+        term.value = value
+        return term

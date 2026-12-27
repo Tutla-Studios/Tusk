@@ -17,6 +17,11 @@ class StatementNode(Node):
         self.token = token
 
     async def create(self):
+        # A statement starts fresh, even inside a function called from an effect's arguments.
+        with no_comparisons(self.interpreter, False):
+            return await self._create()
+
+    async def _create(self):
         self.interpreter.debug_msg(self.token, "<- stmt (node) token")
         if self.interpreter.end_found:
             return False

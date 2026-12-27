@@ -2,7 +2,7 @@
 title: "Types"
 summary: "The Discord objects and web responses TuSK hands you, and their properties."
 created: "2026-12-16"
-updated: "2026-12-16"
+updated: "2026-12-27"
 isdoc: true
 ---
 
@@ -22,7 +22,7 @@ A message on Discord. Used as text, a message is its content.
 | `author` | The [user](#user) who sent it |
 | `id` | The message's id |
 | `channel` | The [channel](#channel) it was sent in |
-| `guild` | The [server](#server) it was sent in |
+| `guild` | The [server](#server) it was sent in, or nothing in a direct message |
 | `server` | The same as `guild` |
 | `created_at` | When it was sent, as text |
 | `embeds` | The embeds on the message |
@@ -106,7 +106,7 @@ A channel in a server, or a direct message. Used as text, a channel is its name.
 | `usage` | Text that links to the channel when sent, written as `<#id>` |
 | `topic` | The channel's topic (text channels only) |
 | `nsfw` | Whether the channel is age restricted (text channels only) |
-| `guild` | The [server](#server) the channel is in |
+| `guild` | The [server](#server) the channel is in, or nothing in a direct message |
 | `category` | The [category](#category) the channel is in, if it is in one |
 
 Made by `ChannelClass` (`tusk.discord_classes`).

@@ -11,6 +11,27 @@ class Variable:
         self.value = value
         self.properties = properties
         
+    def _python(self):
+        props = getattr(self, "properties", None)
+        return props.get("python") if type(props) == dict else None
+
+    def __eq__(self, other):
+        # Discord things (roles, users, channels...) are equal when they are the same thing on
+        # Discord, so `if role in event_user's roles` works. Compared with text, a role or user
+        # is its name, as it is everywhere else.
+        mine = self._python()
+        if mine is None:
+            return self is other
+        if isinstance(other, Variable):
+            return other._python() is not None and mine == other._python()
+        if type(other) == str:
+            return self.value == other
+        return mine == other
+
+    def __hash__(self):
+        mine = self._python()
+        return hash(mine) if mine is not None else id(self)
+
     def update_property(self, property_name, property_value):
         self.value = self
         self.properties[property_name] = property_value

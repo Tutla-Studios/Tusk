@@ -170,9 +170,7 @@ class Lexer:
         in_number = False
         start_quote_type = None     
 
-        for i in "(){}[],;:,":
-            text = text.replace(i,f" {i} ")
-        text = text.replace("'s "," 's ")
+        text = self.pad(text)
         
         text+="\n"
         while reader_pos < len(text): 
@@ -204,6 +202,10 @@ class Lexer:
                     in_number = False
                     self.tokens.append(Token("NUMBER", self.ctoken, self.interpreter))
                     self.ctoken = ""
+                else:
+                    # A word that starts with digits, like the ordinal 2nd: read it as a word.
+                    in_number = False
+                    reader_pos -= 1
             elif hex_count > 0:
                 if j in "0123456789abcdef":
                     hex_count += 1
@@ -245,7 +247,6 @@ class Lexer:
                     else:
                         hex_count = 1
                         self.ctoken = j
-                        print(self.ctoken)
                 elif j in ["'", '"']:
                     in_string = True
                     start_quote_type = j
@@ -324,6 +325,42 @@ class Lexer:
         self.tokens.append(Token("ENDSCRIPT", "", self.interpreter))
         return self.tokens
     
+    @staticmethod
+    def pad(text):
+        """Puts spaces around brackets and punctuation, and before a property's 's, but only outside
+        strings and comments, so the text inside quotes stays exactly as written."""
+        out = []
+        i = 0
+        quote = None
+        in_comment = False
+        n = len(text)
+        while i < n:
+            c = text[i]
+            if quote:
+                out.append(c)
+                if c == quote:
+                    quote = None
+            elif in_comment:
+                out.append(c)
+                if c == "\n":
+                    in_comment = False
+            elif c == "'" and text[i+1:i+3] == "s " and i > 0 and not text[i-1].isspace():
+                out.append(" 's ")
+                i += 3
+                continue
+            elif c in "\"'":
+                quote = c
+                out.append(c)
+            elif c == "#" and not (n > i+6 and all(h.lower() in "0123456789abcdef" for h in text[i+1:i+7])):
+                in_comment = True
+                out.append(c)
+            elif c in "(){}[],;:":
+                out.append(f" {c} ")
+            else:
+                out.append(c)
+            i += 1
+        return "".join(out)
+
     def is_number(self,string):
         try:
             float(string)

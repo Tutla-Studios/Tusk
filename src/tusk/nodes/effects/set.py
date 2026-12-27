@@ -26,7 +26,6 @@ class SetNode(Node):
     async def create(self):
         name = self.interpreter.next_token()
         if is_ordinal_number(name):
-            print("guh")
             n = is_ordinal_number(name)-1
             self.interpreter.expect_token("KEYWORD:item|KEYWORD:character")
             self.interpreter.expect_token("LOGIC:in")

@@ -22,5 +22,44 @@ class ConvertNode(Node):
     async def create(self):
         val = (await ExpressionNode(self.interpreter.next_token()).create()).value
         self.interpreter.expect_token("KEYWORD:to")
-        self.value = types_[self.interpreter.next_token().value.upper()](val)
+        type_ = self.interpreter.next_token().value.upper()
+        if type_ not in types_:
+            self.interpreter.error("InvalidType", f"{type_} is not a type", notes=["Possible Fix: use NUMBER, STRING, BOOL, LIST, TSON or NOTHING"])
+        try:
+            self.value = convert_value(val, type_)
+        except (ValueError, TypeError):
+            self.interpreter.error("ConversionError", f"Can't convert {val!r} to {type_}")
         return self
+
+
+def _whole(number):
+    # 42.0 reads as 42, so counts and ids stay whole numbers.
+    if type(number) == float and number.is_integer():
+        return int(number)
+    return number
+
+
+def convert_value(val, type_):
+    if type_ == "NUMBER":
+        if type(val) in (int, bool):
+            return int(val)
+        if type(val) == float:
+            return _whole(val)
+        text = str(val).strip()
+        try:
+            return int(text)
+        except ValueError:
+            return _whole(float(text))
+    if type_ == "STRING":
+        if type(val) == bool:
+            return "true" if val else "false"
+        if val is None:
+            return "nothing"
+        return str(_whole(val))
+    if type_ in ("BOOL", "BOOLEAN"):
+        if type(val) == str and val.strip().lower() in ("true", "false"):
+            return val.strip().lower() == "true"
+        return bool(val)
+    if type_ == "NOTHING":
+        return None
+    return types_[type_](val)

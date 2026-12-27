@@ -2,7 +2,7 @@
 title: "Events"
 summary: "Every event a script can listen for with on, and the variables each one sets."
 created: "2026-12-16"
-updated: "2026-12-16"
+updated: "2026-12-27"
 isdoc: true
 ---
 
@@ -20,7 +20,7 @@ end
 
 Messages from bots never start `on message`, so two bots cannot answer each other forever.
 
-Every other event needs `toall` after it for now, as in `on join toall`. Without it, TuSK checks whether the event came from a bot, which only a message can tell it, and the event does not run. The examples below include `toall` where it is needed.
+The same goes for the other events: something a bot did, like a bot joining, reacting or typing, does not start them. Write `toall` after the event, as in `on join toall`, to run it for bots too. Events that nobody in particular causes, like a role being made, always run.
 
 | Event | Written as | Runs |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ end
 Runs when a message is edited.
 
 ```lua
-on edit message toall
+on edit message
     ...
 end
 ```
@@ -82,7 +82,7 @@ end
 Runs when someone reacts to a message.
 
 ```lua
-on reaction toall
+on reaction
     ...
 end
 ```
@@ -98,7 +98,7 @@ end
 Runs when someone takes their reaction off a message.
 
 ```lua
-on remove reaction toall
+on remove reaction
     ...
 end
 ```
@@ -114,7 +114,7 @@ end
 Runs once, when the bot has started and loaded every script.
 
 ```lua
-on ready toall
+on ready
     ...
 end
 ```
@@ -126,7 +126,7 @@ It sets no variables.
 Runs when a member joins a server.
 
 ```lua
-on join toall
+on join
     ...
 end
 ```
@@ -141,7 +141,7 @@ end
 Runs when a member leaves a server.
 
 ```lua
-on leave toall
+on leave
     ...
 end
 ```
@@ -156,7 +156,7 @@ end
 Runs when someone starts typing.
 
 ```lua
-on typing toall
+on typing
     ...
 end
 ```
@@ -171,7 +171,7 @@ end
 Runs when a channel is made.
 
 ```lua
-on create channel toall
+on create channel
     ...
 end
 ```
@@ -186,7 +186,7 @@ end
 Runs when a role is made.
 
 ```lua
-on create role toall
+on create role
     ...
 end
 ```
@@ -201,7 +201,7 @@ end
 Runs when an emoji is added to a server.
 
 ```lua
-on create emoji toall
+on create emoji
     ...
 end
 ```
@@ -216,7 +216,7 @@ end
 Runs when a message is deleted.
 
 ```lua
-on delete message toall
+on delete message
     ...
 end
 ```
@@ -234,7 +234,7 @@ end
 Runs when a channel is deleted.
 
 ```lua
-on delete channel toall
+on delete channel
     ...
 end
 ```
@@ -249,7 +249,7 @@ end
 Runs when a role is deleted.
 
 ```lua
-on delete role toall
+on delete role
     ...
 end
 ```
@@ -264,7 +264,7 @@ end
 Runs when an emoji is deleted.
 
 ```lua
-on delete emoji toall
+on delete emoji
     ...
 end
 ```

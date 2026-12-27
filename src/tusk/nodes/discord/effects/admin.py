@@ -1,3 +1,4 @@
+import datetime
 from tusk.node import Node
 from tusk.token import Token
 from tusk.discord_classes import *
@@ -23,8 +24,8 @@ class TimeoutNode(Node):
 
         self.interpreter.expect_token("KEYWORD:for")
         time = (await ExpressionNode(self.interpreter.next_token()).create()).value
-        if type(time) != int:
-            self.interpreter.error("InvalidTime",f"Time {time} is not an integer")
+        if type(time) not in (int, float):
+            self.interpreter.error("InvalidTime",f"Time {time} is not a number")
         
         if self.interpreter.is_token("KEYWORD:because"):
             self.interpreter.next_token()
@@ -34,7 +35,8 @@ class TimeoutNode(Node):
 
         if user is None:
             self.interpreter.error("UserNotFound",f"User {user} not found")
-        await user.timeout(reason=reason,until=time)
+        # discord.py takes the length (a timedelta) as its first, positional argument.
+        await user.timeout(datetime.timedelta(seconds=time), reason=reason)
 
 class KickNode(Node):
     """

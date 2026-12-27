@@ -19,21 +19,29 @@ class ConditionNode(Node):
     async def create(self):
         from tusk.nodes.expressions import ExpressionNode
         tkn1 = await ExpressionNode(self.token).create()
-        if self.interpreter.get_next_token().type == "LOGIC":
-            operator = self.interpreter.next_token()
-            tkn2 = await ExpressionNode(self.interpreter.next_token()).create()
-            if operator.value == "and" or operator.value == "&":
-                if tkn1.value == True and tkn2.value == True: self.value = True
-                else: self.value = False  
-            elif operator.value == "or" or operator.value == "|":
-                if tkn1.value == True or tkn2.value == True: self.value = True
-                else: self.value = False  
-            elif operator.value == "contains":
-                if tkn2.value in tkn1.value: self.value = True
-                else: self.value = False
-            elif operator.value == "in":
-                if tkn1.value in tkn2.value: self.value = True
-                else: self.value = False
+        if self.interpreter.get_next_token().type == "LOGIC" and self.interpreter.get_next_token().value != "not":
+            # Worked out left to right, so `a or b or c` and `a and not b` work.
+            value = tkn1.value
+            while self.interpreter.get_next_token().type == "LOGIC" and self.interpreter.get_next_token().value != "not":
+                operator = self.interpreter.next_token()
+                negate = False
+                if self.interpreter.get_next_token().type == "LOGIC" and self.interpreter.get_next_token().value == "not":
+                    self.interpreter.next_token()
+                    negate = True
+                right = (await ExpressionNode(self.interpreter.next_token()).create()).value
+                if operator.value in ("contains", "in") and negate:
+                    self.interpreter.error("UnexpectedToken", f"`{operator.value} not` is not TuSK", notes=["Possible Fix: write `not a in b`"])
+                if negate:
+                    right = not right
+                if operator.value in ("and", "&"):
+                    value = bool(value) and bool(right)
+                elif operator.value in ("or", "|"):
+                    value = bool(value) or bool(right)
+                elif operator.value == "contains":
+                    value = right in value
+                elif operator.value == "in":
+                    value = value in right
+            self.value = value
         elif self.interpreter.get_next_token().value in ["can", "cannot"]:
             """
             To check if the user/role has a permission we'll need:

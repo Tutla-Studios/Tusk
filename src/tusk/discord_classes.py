@@ -99,9 +99,9 @@ async def to_discord_object(bot, obj, to_type, references=[]):
                 tobj = obj
         elif to_type == "context":
             if type(obj) == discord.Interaction:
-                pass
+                tobj = obj
             elif type(obj) == ContextClass:
-                tobj = obj["python"]
+                tobj = obj.properties["python"]
         else:
             raise Exception(f"you fucked up lmao {obj}")
         dobjl.append(tobj)
@@ -201,7 +201,7 @@ class MessageClass(Variable):
         self.properties["id"] = message.id  # The message's id
         if type(message) == discord.Message:
             self.properties["channel"] = ChannelClass(message.channel)  # The [channel](#channel) it was sent in
-            self.properties["guild"] = GuildClass(message.guild)  # The [server](#server) it was sent in
+            self.properties["guild"] = GuildClass(message.guild) if message.guild is not None else None  # The [server](#server) it was sent in, or nothing in a direct message
             self.properties["server"] = self.properties["guild"]  # The same as `guild`
             self.properties["created_at"] = str(message.created_at)  # When it was sent, as text
             self.properties["embeds"] = message.embeds  # The embeds on the message
@@ -217,7 +217,7 @@ class MessageClass(Variable):
                 self.properties["reference_id"] = None
             self.properties["mentions"] = message.mentions  # The users the message mentions
             self.properties["tts"] = message.tts  # Whether the message is read out loud with text to speech
-            if hasattr(message, "guild"):
+            if getattr(message, "guild", None) is not None:
                 self.properties["guild_id"] = message.guild.id  # The id of the server it was sent in
                 self.properties["server_id"] = self.properties["guild_id"]  # The same as `guild_id`
         self.properties["channel_id"] = message.channel.id  # The id of the channel it was sent in
@@ -307,9 +307,14 @@ class ChannelClass(Variable):
     """
     def __init__(self, channel,list_parent=True):
         self.name = channel
-        self.value = channel.name
+        # A direct message has no name: it reads as the other person's name.
+        name = getattr(channel, "name", None)
+        if name is None:
+            recipient = getattr(channel, "recipient", None)
+            name = recipient.name if recipient is not None else "direct message"
+        self.value = name
         self.properties = {}
-        self.properties["name"] = channel.name  # The channel's name
+        self.properties["name"] = name  # The channel's name
         self.properties["id"] = channel.id  # The channel's id
         self.properties["type"] = channel.type  # The kind of channel, like text or voice
         if hasattr(channel, "position"):
@@ -320,9 +325,10 @@ class ChannelClass(Variable):
         if type(channel) == discord.TextChannel:
             self.properties["topic"] = channel.topic  # The channel's topic (text channels only)
             self.properties["nsfw"] = channel.nsfw  # Whether the channel is age restricted (text channels only)
-        self.properties["guild"] = GuildClass(channel.guild)  # The [server](#server) the channel is in
+        guild = getattr(channel, "guild", None)
+        self.properties["guild"] = GuildClass(guild) if guild is not None else None  # The [server](#server) the channel is in, or nothing in a direct message
         if list_parent:
-            if channel.category != None:
+            if getattr(channel, "category", None) != None:
                 self.properties["category"] = CategoryClass(channel.category)  # The [category](#category) the channel is in, if it is in one
         self.properties["python"] = channel  # hidden: the discord.py object behind this one, for python code
         

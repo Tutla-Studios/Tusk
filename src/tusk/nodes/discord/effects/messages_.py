@@ -44,7 +44,8 @@ class MessageNode(Node):
             message = (await ExpressionNode(self.interpreter.next_token()).create()).value
             message:discord.Message = await to_discord_object(self.interpreter.bot, message, "message")
             self.interpreter.expect_token("KEYWORD:with")
-        content = (await ExpressionNode(self.interpreter.next_token()).create()).value 
+        # A send has its text already: only edit and reply read it after "to" / "with".
+        content = message if self.token.value == "send" else (await ExpressionNode(self.interpreter.next_token()).create()).value
 
             
         nfiles = []
@@ -89,12 +90,13 @@ class MessageNode(Node):
         if self.token.value == "send":
             self.interpreter.expect_token("KEYWORD:to",notes=["Possible Fix: add `to your_channel_here` to the send the message. your_channel_here should be a channel not a channel name (tusk will atempt to find it but in most cases it will fail)"])
             channel = (await ExpressionNode(self.interpreter.next_token()).create()).value
-            try:    
+            try:
                 channel = await to_discord_object(self.interpreter.bot, channel, "channel")
-            except UnboundLocalError:
+            except Exception:
+                # Not a channel: a user or member gets a direct message.
                 try:
-                    channel = await to_tusk_object(self.interpreter.bot, channel, "user")
-                except UnboundLocalError:
+                    channel = await to_discord_object(self.interpreter.bot, channel, "user")
+                except Exception:
                     self.interpreter.error("NoChannelOrUserProvided",f"You havent provided a channel or user to send the message to!",notes=["Possible Fix: add `to your_channel_here` to the send the message. your_channel_here should be a channel not a channel name (tusk will atempt to find it but in most cases it will fail)"])
             
             if type(channel) == discord.Interaction:

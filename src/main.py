@@ -160,7 +160,10 @@ class Client(commands.Bot):
             if executor != []:
                 event_interpreter = Interpreter()
                 if not executor["toall"]:
-                    if other.author.bot:
+                    # Without toall, things a bot did don't run the event. Events with nobody
+                    # behind them (a role made, a channel deleted...) always run.
+                    actor = getattr(other, "author", other)
+                    if actor is not None and getattr(actor, "bot", False):
                         continue
                 data = executor["interpreter"].data
                 
@@ -178,7 +181,7 @@ class Client(commands.Bot):
             data["vars"]["event_message"] = MessageClass(message)
             data["vars"]["event_user"] = UserClass(message.author)
             data["vars"]["event_channel"] = ChannelClass(message.channel)
-            if hasattr(message, "guild"):
+            if getattr(message, "guild", None) is not None:
                 data["vars"]["event_guild"] = GuildClass(message.guild,fast=True)
                 data["vars"]["event_server"] = data["vars"]["event_guild"]
             return data
@@ -191,7 +194,7 @@ class Client(commands.Bot):
             data["vars"]["event_message"] = MessageClass(message)
             data["vars"]["event_user"] = UserClass(message.author)
             data["vars"]["event_channel"] = ChannelClass(message.channel)
-            if hasattr(message, "guild"):
+            if getattr(message, "guild", None) is not None:
                 data["vars"]["event_guild"] = GuildClass(message.guild,fast=True)
                 data["vars"]["event_server"] = data["vars"]["event_guild"]
             return data
@@ -202,7 +205,7 @@ class Client(commands.Bot):
             data["vars"]["event_message_old"] = MessageClass(before)
             data["vars"]["event_user"] = UserClass(after.author)
             data["vars"]["event_channel"] = ChannelClass(after.channel)
-            if hasattr(after, "guild"):
+            if getattr(after, "guild", None) is not None:
                 data["vars"]["event_guild"] = GuildClass(after.guild,fast=True)
                 data["vars"]["event_server"] = data["vars"]["event_guild"]
             return data
@@ -216,7 +219,7 @@ class Client(commands.Bot):
             data["vars"]["event_user"] = UserClass(user)
             data["vars"]["event_message"] = MessageClass(reaction.message)
             return data
-        await self.event_executor("reaction",srd)
+        await self.event_executor("reaction",srd,other=user)
 
     async def on_reaction_remove(self,reaction,user):
         async def srd(data):
@@ -224,7 +227,7 @@ class Client(commands.Bot):
             data["vars"]["event_user"] = UserClass(user)
             data["vars"]["event_message"] = MessageClass(reaction.message)
             return data
-        await self.event_executor("reaction_remove",srd)
+        await self.event_executor("reaction_remove",srd,other=user)
     
 
 
@@ -276,21 +279,21 @@ class Client(commands.Bot):
             data["vars"]["event_member"] = UserClass(member)
             data["vars"]["event_server"] = GuildClass(member.guild,fast=True)
             return data
-        await self.event_executor("join",srd)
+        await self.event_executor("join",srd,other=member)
 
     async def on_member_remove(self,member:discord.Member):
         async def srd(data):
             data["vars"]["event_member"] = UserClass(member)
             data["vars"]["event_server"] = GuildClass(member.guild,fast=True)
             return data
-        await self.event_executor("leave",srd)
+        await self.event_executor("leave",srd,other=member)
     
     async def on_typing(self,channel:discord.abc.GuildChannel,user:discord.User,when:datetime.datetime):
         async def srd(data):
             data["vars"]["event_channel"] = ChannelClass(channel)
             data["vars"]["event_user"] = UserClass(user)
             return data
-        await self.event_executor("typing",srd)
+        await self.event_executor("typing",srd,other=user)
     """
     Coming in V0.0.3
     async def on_member_update(self,before,after):

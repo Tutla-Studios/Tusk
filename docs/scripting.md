@@ -2,7 +2,7 @@
 title: "Scripting"
 summary: "Where scripts live, the script panel, and running a script without Discord."
 created: "2026-12-16"
-updated: "2026-12-16"
+updated: "2026-12-27"
 isdoc: true
 ---
 
@@ -13,6 +13,25 @@ Skripts are scripts that let you make bots in Discord. Its written in Tusk (I'm 
 Before you create your first script, you'll first want to understand how to manage it. All scripts that will run will be in the `scripts` directory (the scripts directory will be where you installed it- `your_directory/tusk/scripts/`). \
 
 Putting "--" before a script will ignore it (disable it), but you'll still have to remove its associated data with `/remove_associated_data`.You can enable it back again by removing the -- but you'll have to compile it again on your own with `/compile`. This process can be simplified with the Script Panel
+
+## Slash commands
+
+A file that ends in `.tuskcmd` is one slash command. Its first line names the command and describes it, and the rest runs each time someone uses it. Send to `ctx` to answer:
+
+```lua
+/roll "Rolls a six-sided die"
+set n to random number between 1 and 6
+send "You rolled a " + convert n to STRING to ctx
+```
+
+After the description you can list options for people to fill in. Each one is a name, with its type after a colon: `STRING` (the default when you leave the type out), `INTEGER`, `NUMBER`, `BOOL`, `USER`, `MEMBER`, `CHANNEL` or `ROLE`. In the script, each option is a variable with the same name:
+
+```lua
+/hug "Hugs someone" who:USER note
+send ctx_user's name + " hugs " + who's mention + ": " + note to ctx
+```
+
+Option names are lowercase, up to 32 characters, and can't be a TuSK word such as `times` or `message`. A command file with a mistake in its first line is skipped, and the bot's other commands still load.
 
 ## The Script Panel
 

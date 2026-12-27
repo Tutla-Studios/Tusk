@@ -617,16 +617,15 @@ def gen_events():
     if not isinstance(ret.value, ast.Dict):
         fail("get_exec_names() in discord_classes.py does not return a dict to read the events from")
     variables = event_variables()
-    passes_message = events_passing_message()
     out = []
     out.append("A script listens for an event with `on`. Everything between `on` and its `end` runs each "
                "time the event happens, with variables that say what happened:\n")
     out.append("```lua\non message\n    if event_message's content is \"ping\" then\n"
                "        reply to event_message with \"Pong!\"\n    end\nend\n```\n")
     out.append("Messages from bots never start `on message`, so two bots cannot answer each other forever.\n")
-    out.append("Every other event needs `toall` after it for now, as in `on join toall`. Without it, TuSK "
-               "checks whether the event came from a bot, which only a message can tell it, and the event "
-               "does not run. The examples below include `toall` where it is needed.\n")
+    out.append("The same goes for the other events: something a bot did, like a bot joining, reacting or "
+               "typing, does not start them. Write `toall` after the event, as in `on join toall`, to run it "
+               "for bots too. Events that nobody in particular causes, like a role being made, always run.\n")
     out.append("| Event | Written as | Runs |")
     out.append("| --- | --- | --- |")
     rows, sections = [], []
@@ -639,9 +638,7 @@ def gen_events():
             fail(f"the event {key} is in get_exec_names(), but no on_* method in main.py fires it")
         syntax = event_syntax(key)
         rows.append(f"| [`{key}`](#{slug(key)}) | `{syntax}` | {desc[0].upper() + desc[1:]} |")
-        # event_executor in main.py reads the author of the message passed with the event unless toall
-        # is set, and only the message event passes one; drop this once that is fixed
-        written = syntax if key in passes_message else syntax + " toall"
+        written = syntax
         sec = [f"## {key}\n", f"Runs {desc}.\n", f"```lua\n{written}\n    ...\nend\n```\n"]
         vs = variables[key]
         if vs:
