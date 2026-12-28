@@ -1,10 +1,6 @@
 {
     "github": "https://github.com/Tutla-Studios/Tusk",
     "website": "https://tusk.tutla.net",
-    "api": {
-        "name": "TuSK",
-        "source": "reference/"
-    },
     "faq": {
         "What is TuSK?": "TuSK is an English like language for making Discord bots. You write skripts, and TuSK runs them as your bot.",
         "Do I need to know how to code?": "No. TuSK was made to be simple, so it is a good first language. Start with the basics and build up from there.",

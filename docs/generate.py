@@ -120,9 +120,6 @@ REFERENCE = [
 SIDEBAR = {
     "github": GITHUB,
     "website": WEBSITE,
-    # The wiki shows everything under reference/ as the TuSK API Reference, with its
-    # own search: see wiki.tutla.net/tutla_wiki/features/api-reference
-    "api": {"name": "TuSK", "source": "reference/"},
     "faq": {
         "What is TuSK?": "TuSK is an English like language for making Discord bots. You write skripts, and TuSK runs them as your bot.",
         "Do I need to know how to code?": "No. TuSK was made to be simple, so it is a good first language. Start with the basics and build up from there.",
@@ -774,7 +771,7 @@ def gen_index():
 
 def sidebar_paths(node):
     for k, v in node.items():
-        if k in ("github", "website", "modrinth", "faq", "links", "api"):
+        if k in ("github", "website", "modrinth", "faq", "links"):
             continue
         if isinstance(v, dict):
             yield from sidebar_paths(v)
