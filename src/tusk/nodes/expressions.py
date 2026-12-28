@@ -78,6 +78,9 @@ class FactorNode(Node):
             self.value = types_[self.value.value]
         elif self.value.type == "NOTHING":
             self.value = None
+        elif self.value.type == "COLOR":
+            # A color word or hex code, like red or #3498db, used as a value: `set card's color to red`.
+            self.value = self.value.value
         elif self.value.type == "KEYWORD":
             if self.value.value == "what":
                 nxt_tkn = self.interpreter.next_token()

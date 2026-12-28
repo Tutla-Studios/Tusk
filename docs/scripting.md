@@ -2,7 +2,7 @@
 title: "Scripting"
 summary: "Where scripts live, the script panel, and running a script without Discord."
 created: "2026-12-16"
-updated: "2026-12-27"
+updated: "2026-12-28"
 isdoc: true
 ---
 
@@ -32,6 +32,40 @@ send ctx_user's name + " hugs " + who's mention + ": " + note to ctx
 ```
 
 Option names are lowercase, up to 32 characters, and can't be a TuSK word such as `times` or `message`. A command file with a mistake in its first line is skipped, and the bot's other commands still load.
+
+## Embeds
+
+An embed is the box of formatted text that bots send, with a colored strip down its side. In TuSK you make one with `create embed` first, then attach it when you send, edit or reply with `with embed as`:
+
+```lua
+on message
+    if event_message's content is "!rules" then
+        set card to create embed named "Server rules" with description "Please read these" and color #3498db and field "Be kind" as "No insults or spam" and inline field "Ages" as "13+" and inline field "Language" as "English" and footer "Thanks for reading"
+        send "Welcome!" to event_channel with embed as card
+    end
+end
+```
+
+The title after `named` can be left out. After `with`, join the parts with `and`:
+
+- `description`: the text under the title
+- `color`: a color word like `blue`, a hex code like `#3498db`, or a number
+- `url`: a link that the title opens
+- `author`: a name shown above the title
+- `footer`: small text at the bottom
+- `image` and `thumbnail`: links to a big picture at the bottom and a small one in the top corner
+- `field <name> as <value>`: a heading with text under it, as many as you like; `inline field` puts it beside the field before it
+
+An embed is a variable like any other, so you can change it before sending it, and send it more than once. A field can be added later as a tson:
+
+```lua
+set card's title to "Updated rules"
+set card's color to red
+add {"name": "No ads", "value": "Ask a mod first", "inline": false} to card's fields
+reply to event_message with "Changed:" with embed as card
+```
+
+An embed can also go without any text, as in `send card to event_channel`. To send several at once, give a list: `with embeds as [first, other]`, up to 10. Files and embeds go together with `and`: `with embed as card and file as "map.png"`. Embeds on messages people send are in `event_message's embeds`.
 
 ## The Script Panel
 

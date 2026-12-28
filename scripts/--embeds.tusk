@@ -1,0 +1,15 @@
+# Embeds: make one with `create embed`, then attach it with `with embed as`.
+on message
+    if event_message's content is "!profile" then
+        set card to create embed named event_user's name with description "Here is your profile" and color blue and inline field "Server" as event_server's name and inline field "Joined" as event_user's joined_at and footer "Made with TuSK"
+        send "Your profile:" to event_channel with embed as card
+    end
+
+    if event_message's content is "!poll" then
+        set poll to create embed named "Pizza or pasta?" with description "React to vote" and color orange
+        set sent to send poll to event_channel
+        wait 30 seconds
+        set poll's description to "Voting has closed"
+        edit sent to "" with embed as poll
+    end
+end

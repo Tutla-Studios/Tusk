@@ -1,7 +1,7 @@
 from tusk.variable import Variable
 import discord
 import asyncio
-from tusk.lexer import PermissionNames
+from tusk.lexer import PermissionNames, COLORS
 
 def get_exec_names():
     return {
@@ -204,7 +204,7 @@ class MessageClass(Variable):
             self.properties["guild"] = GuildClass(message.guild) if message.guild is not None else None  # The [server](#server) it was sent in, or nothing in a direct message
             self.properties["server"] = self.properties["guild"]  # The same as `guild`
             self.properties["created_at"] = str(message.created_at)  # When it was sent, as text
-            self.properties["embeds"] = message.embeds  # The embeds on the message
+            self.properties["embeds"] = [EmbedClass(embed) for embed in message.embeds]  # The embeds on the message, as a list of [embeds](#embed)
             self.properties["attachments"] = [AttachmentClass(attachment) for attachment in message.attachments]  # The files on the message, as a list of [attachments](#attachment)
             self.properties["has_attachments"] = len(self.properties["attachments"]) > 0  # Whether the message has any files
             self.properties["reactions"] = message.reactions  # The reactions on the message
@@ -472,8 +472,94 @@ class ContextClass(Variable):
                 self.properties["guild_id"] = context.guild_id  # The id of the server the command was run in
         self.properties["python"] = context  # hidden: the discord.py object behind this one, for python code
 
-dsc_obj_types = [discord.Message,discord.TextChannel,discord.User,discord.Guild,discord.Role,discord.Emoji,discord.CategoryChannel,discord.Reaction,discord.Member, discord.PartialEmoji, discord.PartialMessage, discord.Attachment, discord.Interaction]
-tusk_obj_types = [MessageClass,ChannelClass,UserClass,GuildClass,RoleClass,EmojiClass,CategoryClass,ReactionClass,AttachmentClass, ContextClass]
+def to_embed_color(value):
+    """A color for an embed, as Discord wants it: a number. Takes a color word like `blue`, a hex code
+    like `#3498db` (with or without the #), or a number. Gives back None when it is not a color."""
+    if isinstance(value, Variable):
+        value = value.value
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return int(value) if 0 <= int(value) <= 0xFFFFFF else None
+    if isinstance(value, str):
+        text = value.strip().lower()
+        text = COLORS.get(text, text).lstrip("#")
+        if len(text) == 6:
+            try:
+                return int(text, 16)
+            except ValueError:
+                return None
+    return None
+
+
+def _embed_text(value):
+    """Text for one part of an embed. Whole numbers lose their .0, and nothing stays nothing."""
+    if isinstance(value, Variable):
+        value = value.value
+    if value is None:
+        return None
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    return str(value)
+
+
+class EmbedClass(Variable):
+    """
+    @tusk.type embed
+    A box of formatted text with a colored strip down its side: a title, a description, fields, pictures and a
+    footer. Make one with `create embed`, then send it with `with embed as`. Its properties can be changed with
+    `set` before it is sent. Used as text, an embed is its title.
+    """
+    def __init__(self, embed:discord.Embed):
+        self.name = embed
+        self.value = embed.title
+        self.properties = {}
+        self.properties["title"] = embed.title  # The bold heading at the top, or nothing
+        self.properties["description"] = embed.description  # The text under the title, or nothing
+        self.properties["url"] = embed.url  # The link the title opens, or nothing
+        self.properties["color"] = embed.colour.value if embed.colour is not None else None  # The color of the strip down the side, as a number, or nothing
+        self.properties["author"] = embed.author.name  # The name shown above the title, or nothing
+        self.properties["footer"] = embed.footer.text  # The small text at the bottom, or nothing
+        self.properties["image"] = embed.image.url  # A link to the big picture at the bottom, or nothing
+        self.properties["thumbnail"] = embed.thumbnail.url  # A link to the small picture in the top corner, or nothing
+        self.properties["fields"] = [{"name": field.name, "value": field.value, "inline": field.inline} for field in embed.fields]  # The fields, as a list of tsons with a name, a value and inline (true or false)
+        self.properties["python"] = embed  # hidden: the discord.py object behind this one, for python code
+
+    def to_discord(self):
+        """The embed as it is now, built again from its properties, so a `set` on one of them shows."""
+        def get(name):
+            value = self.properties.get(name)
+            return value.value if isinstance(value, Variable) else value
+
+        embed = discord.Embed(
+            title=_embed_text(get("title")),
+            description=_embed_text(get("description")),
+            url=_embed_text(get("url")),
+            colour=to_embed_color(get("color")),
+        )
+        if get("author") is not None:
+            embed.set_author(name=_embed_text(get("author")))
+        if get("footer") is not None:
+            embed.set_footer(text=_embed_text(get("footer")))
+        if get("image") is not None:
+            embed.set_image(url=_embed_text(get("image")))
+        if get("thumbnail") is not None:
+            embed.set_thumbnail(url=_embed_text(get("thumbnail")))
+        for field in get("fields") or []:
+            if isinstance(field, Variable):
+                field = field.value
+            if not isinstance(field, dict):
+                raise ValueError(f"{field} is not a field: a field is a tson with a name and a value")
+            name = _embed_text(field.get("name"))
+            value = _embed_text(field.get("value"))
+            # Discord turns down an empty name or value, so an empty one shows as nothing at all.
+            embed.add_field(name=name or "\u200b", value=value or "\u200b", inline=bool(field.get("inline", False)))
+        self.properties["python"] = embed
+        return embed
+
+
+dsc_obj_types = [discord.Message,discord.TextChannel,discord.User,discord.Guild,discord.Role,discord.Emoji,discord.CategoryChannel,discord.Reaction,discord.Member, discord.PartialEmoji, discord.PartialMessage, discord.Attachment, discord.Interaction, discord.Embed]
+tusk_obj_types = [MessageClass,ChannelClass,UserClass,GuildClass,RoleClass,EmojiClass,CategoryClass,ReactionClass,AttachmentClass, ContextClass, EmbedClass]
 
 
 

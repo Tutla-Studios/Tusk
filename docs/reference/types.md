@@ -2,7 +2,7 @@
 title: "Types"
 summary: "The Discord objects and web responses TuSK hands you, and their properties."
 created: "2026-12-16"
-updated: "2026-12-27"
+updated: "2026-12-28"
 isdoc: true
 ---
 
@@ -25,7 +25,7 @@ A message on Discord. Used as text, a message is its content.
 | `guild` | The [server](#server) it was sent in, or nothing in a direct message |
 | `server` | The same as `guild` |
 | `created_at` | When it was sent, as text |
-| `embeds` | The embeds on the message |
+| `embeds` | The embeds on the message, as a list of [embeds](#embed) |
 | `attachments` | The files on the message, as a list of [attachments](#attachment) |
 | `has_attachments` | Whether the message has any files |
 | `reactions` | The reactions on the message |
@@ -186,6 +186,24 @@ A file on a message, or one made with `create attachment` to send. Used as text,
 | `url` | A link to download the file |
 
 Made by `AttachmentClass` (`tusk.discord_classes`).
+
+## embed
+
+A box of formatted text with a colored strip down its side: a title, a description, fields, pictures and a footer. Make one with `create embed`, then send it with `with embed as`. Its properties can be changed with `set` before it is sent. Used as text, an embed is its title.
+
+| Property | What it holds |
+| --- | --- |
+| `title` | The bold heading at the top, or nothing |
+| `description` | The text under the title, or nothing |
+| `url` | The link the title opens, or nothing |
+| `color` | The color of the strip down the side, as a number, or nothing |
+| `author` | The name shown above the title, or nothing |
+| `footer` | The small text at the bottom, or nothing |
+| `image` | A link to the big picture at the bottom, or nothing |
+| `thumbnail` | A link to the small picture in the top corner, or nothing |
+| `fields` | The fields, as a list of tsons with a name, a value and inline (true or false) |
+
+Made by `EmbedClass` (`tusk.discord_classes`).
 
 ## context
 

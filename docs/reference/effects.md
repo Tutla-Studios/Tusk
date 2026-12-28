@@ -2,7 +2,7 @@
 title: "Effects"
 summary: "Every effect TuSK knows, how to write it and what it gives back."
 created: "2026-12-16"
-updated: "2026-12-16"
+updated: "2026-12-28"
 isdoc: true
 ---
 
@@ -37,7 +37,7 @@ In the syntax below, words in `<angle brackets>` stand for a value you fill in, 
 | [`request`](#request) | Sends a GET or POST request to a web address. |
 | [`setDBData`, `getDBData`, `deleteDBData`, `getDB`, `printDB`, `deleteDB`, `createDB`](#setdbdata-getdbdata-deletedbdata-getdb-printdb-deletedb-createdb) | Stores data that stays after the bot restarts. |
 | [`send`, `edit`, `reply`](#send-edit-reply) | Sends a message to a channel or a user, edits a message the bot sent, or replies to a message. |
-| [`create`](#create) | Makes a text channel or a role in a server, or an attachment from a file to send later. |
+| [`create`](#create) | Makes a text channel or a role in a server, or an attachment from a file or an embed to send later. |
 | [`allow`, `disallow`](#allow-disallow) | Gives or takes away a [permission](/tusk/reference/permissions) for a role or a member. |
 | [`change`](#change) | Changes a setting of a channel, server, category, role or member. |
 | [`grant`, `revoke`](#grant-revoke) | Gives a role to a member or takes it away. |
@@ -457,13 +457,17 @@ Runs in `DBNode` (`tusk.nodes.effects.db`).
 
 ### send, edit, reply
 
-Sends a message to a channel or a user, edits a message the bot sent, or replies to a message. A reply can carry files after a second `with`, as paths or attachments.
+Sends a message to a channel or a user, edits a message the bot sent, or replies to a message. After a `with`, a message can carry files, as paths or attachments, and embeds made with `create embed`; join several with `and`. For `send`, the `with` part can come before or after `to <channel>`. An embed can also be sent on its own, in place of the text.
 
 ```text
 send <text> to <channel or user>
+send <text> to <channel or user> with embed as <embed>
+send <embed> to <channel or user>
 edit <message> to <text>
+edit <message> to <text> with embed as <embed>
 reply to <message> with <text>
 reply to <message> with <text> with file as <file>
+reply to <message> with <text> with embeds as <list of embeds> and file as <file>
 ```
 
 **Gives back:** the [message](/tusk/reference/types#message) that was sent or edited
@@ -475,6 +479,10 @@ on message
         wait 2 seconds
         edit sent to "Pong! (edited)"
     end
+    if event_message's content is "!hello" then
+        set card to create embed named "Hello!" with description "Nice to meet you" and color green
+        send "Hi there" to event_channel with embed as card
+    end
 end
 ```
 
@@ -484,19 +492,27 @@ Runs in `MessageNode` (`tusk.nodes.discord.effects.messages_`).
 
 ### create
 
-Makes a text channel or a role in a server, or an attachment from a file to send later. A role can be given a color after `with`.
+Makes a text channel or a role in a server, or an attachment from a file or an embed to send later. A role can be given a color after `with`.
+
+An [embed](/tusk/reference/types#embed) is the box of formatted text that bots send. `create embed` only makes it: send it afterwards with `with embed as` on [send, edit or reply](#send-edit-reply). Its title after `named` can be left out. After `with` come its parts, joined by `and`: `description`, `color`, `url` (the link the title opens), `author`, `footer`, `image` and `thumbnail` (links to pictures), and `field <name> as <value>`, as many as you like. `inline field` puts a field beside the one before it. A color is a color word, a hex code like `#3498db` or a number. Any part can be changed before sending with `set`, like `set card's footer to "Updated"`.
 
 ```text
 create channel named <name> in <server>
 create role named <name> in <server>
 create role named <name> in <server> with color <color>
 create attachment named <file name> as <path>
+create embed named <title>
+create embed named <title> with description <text> and color <color> and footer <text>
+create embed with field <name> as <value> and inline field <name> as <value>
 ```
 
-**Gives back:** the [channel](/tusk/reference/types#channel), [role](/tusk/reference/types#role) or [attachment](/tusk/reference/types#attachment) it made
+**Gives back:** the [channel](/tusk/reference/types#channel), [role](/tusk/reference/types#role), [attachment](/tusk/reference/types#attachment) or [embed](/tusk/reference/types#embed) it made
 
 ```lua
 set vip to create role named "VIP" in event_server with color purple
+
+set card to create embed named "Rules" with description "Be kind and have fun" and color #3498db and field "Spam" as "Not allowed" and footer "Thanks for reading"
+send "Please read these:" to event_channel with embed as card
 ```
 
 Runs in `CreateNode` (`tusk.nodes.discord.effects.create`).

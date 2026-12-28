@@ -105,7 +105,7 @@ GROUPS = [
 
 # the types, in the order the reference reads them
 TYPE_ORDER = ["message", "user", "server", "channel", "category", "role", "emoji", "reaction",
-              "attachment", "context", "response"]
+              "attachment", "embed", "context", "response"]
 
 # the generated reference pages: file, title, summary
 REFERENCE = [
