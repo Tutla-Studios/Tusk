@@ -134,11 +134,13 @@ SIDEBAR = {
         "Installation": BASE + "/install",
         "Setting up your bot": BASE + "/setup",
         "Scripting": BASE + "/scripting",
+        "Built-in commands": BASE + "/commands",
     },
     "The language": {
         "Tokens": BASE + "/basic/tokens",
         "Expressions": BASE + "/basic/expressions",
         "Variables": BASE + "/basic/variable",
+        "Get": BASE + "/basic/get",
         "Effects": BASE + "/basic/effects",
         "If statements": BASE + "/basic/if",
         "Loops": BASE + "/basic/loops",

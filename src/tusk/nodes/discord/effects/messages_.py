@@ -13,7 +13,8 @@ class MessageNode(Node):
     Sends a message to a channel or a user, edits a message the bot sent, or replies to a message. After a
     `with`, a message can carry files, as paths or attachments, and embeds made with `create embed`; join
     several with `and`. For `send`, the `with` part can come before or after `to <channel>`. An embed can also
-    be sent on its own, in place of the text.
+    be sent on its own, in place of the text. `delete_after as <seconds>` makes a sent message or reply delete
+    itself after that long, as in `with delete_after as 10 seconds`.
     @tusk.group messages
     @tusk.syntax send <text> to <channel or user>
     @tusk.syntax send <text> to <channel or user> with embed as <embed>
@@ -23,6 +24,7 @@ class MessageNode(Node):
     @tusk.syntax reply to <message> with <text>
     @tusk.syntax reply to <message> with <text> with file as <file>
     @tusk.syntax reply to <message> with <text> with embeds as <list of embeds> and file as <file>
+    @tusk.syntax send <text> to <channel or user> with delete_after as <seconds>
     @tusk.returns the [message](/tusk/reference/types#message) that was sent or edited
     @tusk.example
         on message

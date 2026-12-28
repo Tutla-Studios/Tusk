@@ -2,31 +2,49 @@
 title: "Functions"
 summary: "Naming a set of instructions to run again, with parameters and return."
 created: "2026-12-16"
-updated: "2026-12-16"
+updated: "2026-12-28"
 isdoc: true
 ---
 
-Functions are a set of instructions that will be executed when called
+A function is a set of instructions with a name, so you can run them again whenever you need them.
 
-```lua
-function IDENTIFIER [parameters] that 
-...
-end
-```
-
-- `function IDENTIFIER` creates a function named `IDENTFIER`
-- [paramaters] are not necessary but is used to give functions data before they run as a variable
-  -  a parameter must be a token name (read Token)
-- A Function by default returns `true`, if you want it to return back a value you can use a return statement:
-  - `return [expression]`
-  - If you use it outside a function it will end the script because a function creates a seperate `Interpreter` (read Tokens)
-  
-Example:
 ```lua
 function addnumbers num1 num2 that
     return num1 + num2
 end
-
 print addnumbers 3 2
 ```
-*The reason I haven't named the function `add` in this example is because it is a builtin function for adding items to a list (Read Expression)*
+
+- `function` and a name start it, `that` ends its first line and `end` closes it.
+- After the name come its parameters: the values you hand it, each a name. Inside the function each one is a variable.
+- To call it, write its name and then the values, as in `addnumbers 3 2`. A function call is a value, so you can `print` it or `set` a variable to it.
+- `return <expression>` ends the function and gives back that value. Without one, a function gives back `true`. Put `return` straight inside the function, not inside an `if` or a loop: set a variable where you decide, and return it at the end.
+
+*The example isn't named `add` because `add` is already an effect, for adding items to a list.*
+
+## Parameter types
+
+Put a [type](/tusk/reference/values#types) after a parameter's name, with a colon, and the function only takes that type. Anything else stops the script with a TypeError:
+
+```lua
+function double n:NUMBER that
+    return n * 2
+end
+print double 21        # 42
+print double "hi"      # TypeError
+```
+
+## Defaults
+
+A parameter can have a default, written with `is` after it. These parameters have to come after the ones without a default, and for now they always use their default:
+
+```lua
+function greet name greeting is "Hello" that
+    return greeting + ", " + name
+end
+print greet "Sam"      # Hello, Sam
+```
+
+## Functions in other files
+
+[import](/tusk/reference/effects#import) runs another script and brings in its functions and variables, so you can keep functions you use in several bots in one file. See `scripts/--library_example.tusk`.

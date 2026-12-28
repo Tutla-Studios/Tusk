@@ -457,7 +457,7 @@ Runs in `DBNode` (`tusk.nodes.effects.db`).
 
 ### send, edit, reply
 
-Sends a message to a channel or a user, edits a message the bot sent, or replies to a message. After a `with`, a message can carry files, as paths or attachments, and embeds made with `create embed`; join several with `and`. For `send`, the `with` part can come before or after `to <channel>`. An embed can also be sent on its own, in place of the text.
+Sends a message to a channel or a user, edits a message the bot sent, or replies to a message. After a `with`, a message can carry files, as paths or attachments, and embeds made with `create embed`; join several with `and`. For `send`, the `with` part can come before or after `to <channel>`. An embed can also be sent on its own, in place of the text. `delete_after as <seconds>` makes a sent message or reply delete itself after that long, as in `with delete_after as 10 seconds`.
 
 ```text
 send <text> to <channel or user>
@@ -468,6 +468,7 @@ edit <message> to <text> with embed as <embed>
 reply to <message> with <text>
 reply to <message> with <text> with file as <file>
 reply to <message> with <text> with embeds as <list of embeds> and file as <file>
+send <text> to <channel or user> with delete_after as <seconds>
 ```
 
 **Gives back:** the [message](/tusk/reference/types#message) that was sent or edited

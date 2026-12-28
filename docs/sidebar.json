@@ -15,12 +15,14 @@
     "Getting started": {
         "Installation": "/tusk/install",
         "Setting up your bot": "/tusk/setup",
-        "Scripting": "/tusk/scripting"
+        "Scripting": "/tusk/scripting",
+        "Built-in commands": "/tusk/commands"
     },
     "The language": {
         "Tokens": "/tusk/basic/tokens",
         "Expressions": "/tusk/basic/expressions",
         "Variables": "/tusk/basic/variable",
+        "Get": "/tusk/basic/get",
         "Effects": "/tusk/basic/effects",
         "If statements": "/tusk/basic/if",
         "Loops": "/tusk/basic/loops",
