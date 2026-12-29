@@ -19,6 +19,7 @@ from tusk.discord_classes import *
 class Interpreter:
     def __init__(self):      
         self.return_value = True
+        self.breaking = False
 
     def setup(self, data=None, tokens=None, text=None, bot=None, file=None, is_cmd=False):
         if data==None:
@@ -76,6 +77,7 @@ class Interpreter:
     async def compile(self):
         self.end_found = False
         self.caught_error = False
+        self.breaking = False
         while self.pos <= len(self.tokens)-1:
             #self.debug_msg(self.current_token, "<- stmt start")
             if self.end_found:
@@ -100,6 +102,9 @@ class Interpreter:
                 except Exception as e:
                     self.error("UnknownError", str(e))
                     raise e
+                if self.breaking:
+                    self.breaking = False
+                    self.error("SyntaxError", "`break` is only for stopping a loop", notes=["Possible Fix: use `return` to stop the script or function"])
             self.debug_msg(self.current_token, "<- stmt end")
             if self.get_next_token() == None: 
                 self.debug_msg("MISS ENDSCRIPT", "<- stmt end")

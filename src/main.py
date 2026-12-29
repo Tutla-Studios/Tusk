@@ -311,23 +311,25 @@ class Client(commands.Bot):
 @tasks.loop(minutes=1)
 async def change_status():
     status = random.choice(client.config["status"]["loop"])
-    if status["type"] == "online":
-        status_type = discord.ActivityType.playing
-    elif status["type"] == "idle":
-        status_type = discord.ActivityType.idle
-    elif status["type"] == "dnd":
-        status_type = discord.ActivityType.dnd
-    elif status["type"] == "offline":
-        status_type = discord.ActivityType.listening
-    elif status["type"] == "streaming":
-        status_type = discord.ActivityType.streaming
-    elif status["type"] == "playing":
-        status_type = discord.ActivityType.playing
-    elif status["type"] == "listening":
-        status_type = discord.ActivityType.listening
-    elif status["type"] == "watching":
-        status_type = discord.ActivityType.watching
-    await client.change_presence(activity=discord.Activity(type=status_type, name=status["message"]))
+    await client.change_presence(**presence_for(status))
+
+
+def presence_for(status):
+    """Turns a status from config.json into change_presence's arguments. online, idle, dnd and
+    invisible (or offline) set the bot's status, with the message as what it's playing; playing,
+    listening, watching and streaming set the activity and keep the bot online."""
+    kind = str(status.get("type", "playing")).lower()
+    message = status.get("message", "")
+    statuses = {"online": discord.Status.online, "idle": discord.Status.idle, "dnd": discord.Status.dnd,
+                "invisible": discord.Status.invisible, "offline": discord.Status.invisible}
+    activities = {"playing": discord.ActivityType.playing, "listening": discord.ActivityType.listening,
+                  "watching": discord.ActivityType.watching, "streaming": discord.ActivityType.streaming,
+                  "competing": discord.ActivityType.competing}
+    if kind in statuses:
+        if statuses[kind] == discord.Status.invisible:
+            return {"status": discord.Status.invisible, "activity": None}
+        return {"status": statuses[kind], "activity": discord.Activity(type=discord.ActivityType.playing, name=message)}
+    return {"status": discord.Status.online, "activity": discord.Activity(type=activities.get(kind, discord.ActivityType.playing), name=message)}
 
 
 @tasks.loop(minutes=10)

@@ -1,6 +1,7 @@
 from tusk.node import Node
 from tusk.token import Token
 from tusk.nodes.condition import *
+from tusk.nodes.block import skip_block, stopping
 
 class IfNode(Node):
     def __init__(self, token: Token):
@@ -69,6 +70,10 @@ class IfNode(Node):
                 
                 if self.run_if or self.run_else:
                     await StatementNode(e).create()
+                    if stopping(self.interpreter):
+                        # A return, break or error inside the if: skip the rest of it, through its `end`.
+                        skip_block(self.interpreter)
+                        return self
                 else:
                     if nxt_tkn.type == "STRUCTURE":
                         internal_structure_count += 1

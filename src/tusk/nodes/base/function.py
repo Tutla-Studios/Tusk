@@ -120,7 +120,7 @@ class ExecuteFunctionNode(Node):
         self.token = token
 
     async def create(self):
-        from tusk.nodes.expressions import ExpressionNode
+        from tusk.nodes.expressions import ExpressionNode, no_comparisons
         from tusk.variable import get_type_
         token = self.token
         self.name = token.value
@@ -147,12 +147,19 @@ class ExecuteFunctionNode(Node):
                     parased_params.append([param["name"],val])
             else:
                 nparams[param["name"]] = param
-        while self.interpreter.get_next_token().value in nparams:
-            if nparams[self.interpreter.get_next_token().value]["fallback"] != [None, 5678, "no chance"]:
-                self.interpreter.error("SyntaxError",f"What is a required argument ({nparams[self.interpreter.get_next_token().value]['name']}) doing here?")
-            else:
-                self.interpreter.error("SyntaxError",f"Invalid paramater {self.interpreter.get_next_token().value} in function {token.value}")
-            nparams.pop(self.interpreter.get_next_token().value)
+        # Optional values are passed by name, the way they are written in the function: `greet "Sam" greeting is "Hi"`.
+        while True:
+            nxt = self.interpreter.get_next_token()
+            after = self.interpreter.get_next_token(1)
+            if not (nxt and after and nxt.type == "IDENTIFIER" and nxt.value in nparams and after.type == "COMPARISION" and after.value == "is"):
+                break
+            param = nparams.pop(self.interpreter.next_token().value)
+            self.interpreter.next_token()  # is
+            with no_comparisons(self.interpreter):
+                val = (await ExpressionNode(self.interpreter.next_token()).create()).value
+            if param["type"] != "ANY" and (await get_type_(val)) != param["type"]:
+                self.interpreter.error("TypeError", f"Recieved type {(await get_type_(val))} instead of {param['type']} for {param['name']} in function {token.value} ")
+            parased_params.append([param["name"], val])
         for i in nparams:
             parased_params.append([nparams[i]["name"],nparams[i]["fallback"]])
         
@@ -160,6 +167,10 @@ class ExecuteFunctionNode(Node):
         for i in parased_params: func_interpreter.data["vars"][i[0]] = i[1]
 
         func_interpreter.data["funcs"] = self.interpreter.data["funcs"]
+        # Every call runs the function from its first line, not from where the last call stopped.
+        func_interpreter.pos = 0
+        func_interpreter.current_token = func_interpreter.tokens[0]
+        func_interpreter.return_value = True
         self.value = await func_interpreter.compile()
         self.value = func_interpreter.return_value
         return self

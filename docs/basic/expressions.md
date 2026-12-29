@@ -2,7 +2,7 @@
 title: "Expressions"
 summary: "Factors, terms, expressions and conditions, and how they fit together."
 created: "2026-12-16"
-updated: "2026-12-28"
+updated: "2026-12-29"
 isdoc: true
 ---
 
@@ -89,9 +89,11 @@ You can check whether a member or a role has a [permission](/tusk/reference/perm
 if event_user can manage_messages in event_channel then
     delete message event_message
 end
-if not event_user can kick_members in event_channel then
+if event_user cannot kick_members in event_channel then
     reply to event_message with "You can't do that"
 end
 ```
+
+`cannot` is the same as `not ... can`.
 
 The user has to be a member of the server the channel is in.

@@ -2,7 +2,7 @@
 title: "Setting up your bot"
 summary: "Make yourself the owner of your bot and change its settings in config.json."
 created: "2026-12-16"
-updated: "2026-12-28"
+updated: "2026-12-29"
 isdoc: true
 ---
 
@@ -51,7 +51,7 @@ From here on you can use the [owner commands](/tusk/commands), such as `/panel t
 
 ### Status
 
-Each status in `status.loop` has a `type` and a `message`. The type is one of `online`, `playing`, `listening`, `watching`, `streaming`, `idle`, `dnd` or `offline`; `online` shows as Playing. You can change the list here, or with `/panel rpc`, which shows the list and gives you buttons to add or remove a status (the add form takes `online`, `idle`, `dnd`, `playing` or `listening`).
+Each status in `status.loop` has a `type` and a `message`. The type is one of `online`, `idle`, `dnd` or `invisible` (`offline` is the same as `invisible`), which set the bot's status and show the message as Playing, or `playing`, `listening`, `watching` or `streaming`, which keep the bot online and show the message as that activity. An invisible bot shows no message. You can change the list here, or with `/panel rpc`, which shows the list and gives you buttons to add or remove a status (the add form takes `online`, `idle`, `dnd`, `invisible`, `playing` or `listening`).
 
 ## Scripting
 

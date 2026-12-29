@@ -33,7 +33,11 @@ class DelNode(Node):
         elif nxt_tkn.type == "KEYWORD" and nxt_tkn.value == "folder":
             os.rmdir((await ExpressionNode(self.interpreter.next_token()).create()).value)
         elif nxt_tkn.type == "KEYWORD" and nxt_tkn.value == "variable":
-            self.interpreter.data["vars"].pop([self.interpreter.next_token().value])
+            name = self.interpreter.next_token().value
+            if name in self.interpreter.data["vars"]:
+                self.interpreter.data["vars"].pop(name)
+            else:
+                self.interpreter.error("VariableNotFound", f"There is no variable called {name} to delete")
         elif nxt_tkn.type == "KEYWORD" and nxt_tkn.value == "message":
             message = (await ExpressionNode(self.interpreter.next_token()).create()).value
             print(type(message))

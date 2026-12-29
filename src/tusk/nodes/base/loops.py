@@ -5,102 +5,36 @@ from tusk.discord_classes import to_discord_object, to_tusk_object
 import discord 
 class WhileNode(Node):
     def __init__(self, token: Token):
-        from tusk.interpreter import Interpreter
-        from tusk.nodes.statement import StatementNode
         self.token = token
         self.interpreter = token.interpreter
         self.cpos = self.interpreter.pos # position of condition start
-        self.ecpos = self.cpos # position at ENDSTRUCTURE
 
     async def create(self):
-        from tusk.nodes.statement import StatementNode
-        await self.check()
-        
-        fned = False
-        internal_structure_count = 0
-        while fned != True:
-            nxt_tkn = self.interpreter.next_token()
-            if nxt_tkn.type=="ENDSTRUCTURE":
-                if internal_structure_count == 0:
-                    self.ecpos = self.interpreter.pos
-                    fned = True
-                else:
-                    internal_structure_count -= 1
-            elif nxt_tkn.type == "STRUCTURE":
-                internal_structure_count += 1
-            else: 
-                self.interpreter.next_token()
-        self.interpreter.pos = self.cpos
-        await self.check() # this is just to skip the condition   
-        
-        internal_structure_count = 0
-        while self.end_done:
-            nxt_tkn = self.interpreter.next_token()
-            if nxt_tkn.type=="ENDSTRUCTURE":
-                if internal_structure_count == 0:
-                    await self.check()
-                else:
-                    internal_structure_count -= 1
-            elif nxt_tkn.type == "STRUCTURE":
-                internal_structure_count += 1
-            else: 
-                await StatementNode(nxt_tkn).create()
-
-             # recheck the condition
-        self.interpreter.pos = self.ecpos
+        from tusk.nodes.block import run_block, skip_block, set_pos
+        while True:
+            await self.check()
+            body = self.interpreter.pos
+            if not self.end_done or self.interpreter.end_found:
+                break
+            await run_block(self.interpreter)
+            if self.interpreter.end_found:
+                return self
+            if self.interpreter.breaking:
+                self.interpreter.breaking = False
+                break
+        # Leave the interpreter just after the loop's `end`.
+        set_pos(self.interpreter, body)
+        skip_block(self.interpreter)
         return self
 
     async def check(self):
-        self.interpreter.pos = self.cpos
+        from tusk.nodes.block import set_pos
+        set_pos(self.interpreter, self.cpos)
         condition = await ConditionNode(self.token).create()
         self.interpreter.expect_token("KEYWORD:do")
         self.end_done = condition.value
         return self
-    
-    """
-    async def create(self):
-        from tusk.nodes.statement import StatementNode
-        condition = await ConditionNode(self.token).create()
-        self.interpreter.expect_token("KEYWORD:do")
 
-        self.end_done = condition.value
-        
-        fned = False
-        internal_structure_count = 0
-        while fned != True:
-            nxt_tkn = self.interpreter.next_token()
-            if nxt_tkn.type=="ENDSTRUCTURE":
-                if internal_structure_count == 0:
-                    self.ecpos = self.interpreter.pos
-                    fned = True
-                else:
-                    internal_structure_count -= 1
-            elif nxt_tkn.type == "STRUCTURE":
-                internal_structure_count += 1
-            else: 
-                self.interpreter.next_token()
-        self.interpreter.pos = self.cpos
-        await ConditionNode(self.token).create()       
-        
-        while self.end_done:
-            nxt_tkn = self.interpreter.next_token()
-            if nxt_tkn.type=="ENDSTRUCTURE":
-                await self.check()
-            else: 
-                await StatementNode(nxt_tkn).create()
-
-             # recheck the condition
-        self.interpreter.pos = self.ecpos
-        return self
-
-    async def check(self):
-        self.interpreter.pos = self.cpos
-        condition = await ConditionNode(self.token).create()
-        self.interpreter.expect_token("KEYWORD:do")
-        self.end_done = condition.value
-        return self
-    """
-            
 class LoopNode(Node):
     def __init__(self, token: Token):        
         self.token = token
@@ -112,12 +46,7 @@ class LoopNode(Node):
 
     async def create(self):
         from tusk.nodes.expressions import FactorNode, ExpressionNode
-        if self.token.type=="NUMBER":
-            self.times = range(int((await FactorNode(self.token).create()).value))
-            self.interpreter.expect_token("KEYWORD:times")
-            e = await self.set_as(token=self.interpreter.get_next_token())
-            await self.loop()
-        elif self.token.type=="KEYWORD" and self.token.value == "all":
+        if self.token.type=="KEYWORD" and self.token.value == "all":
             loop_target_type = self.interpreter.expect_token("KEYWORD:items|KEYWORD:characters|KEYWORD:channels|KEYWORD:servers|KEYWORD:members|KEYWORD:users|KEYWORD:messages|KEYWORD:categories|KEYWORD:emojis").value
             self.interpreter.expect_token("LOGIC:in")
             if loop_target_type == "characters":
@@ -126,7 +55,6 @@ class LoopNode(Node):
                 await self.loop()
             elif loop_target_type == "items":
                 self.times = (await ExpressionNode(self.interpreter.next_token()).create()).value
-                print(self.times,"times")
                 e = await self.set_as(token=self.interpreter.get_next_token())
                 await self.loop()
             elif loop_target_type == "channels":
@@ -138,21 +66,23 @@ class LoopNode(Node):
                 await self.loop()
             elif loop_target_type == "servers":
                 self.times = (await ExpressionNode(self.interpreter.next_token()).create()).value
-                servers = await self.interpreter.bot.fetch_guilds()
-                self.times = await to_tusk_object(self.interpreter.bot, servers, "server", references=[self.times])
+                self.times = [GuildClass(guild) for guild in self.interpreter.bot.guilds]
                 e = await self.set_as(token=self.interpreter.get_next_token(),fallback="loop_server")
                 await self.loop()
             elif loop_target_type in ["members","users"]:
                 self.times = (await ExpressionNode(self.interpreter.next_token()).create()).value
                 self.times:discord.Guild = await to_discord_object(self.interpreter.bot, self.times, "guild")
-                members = await self.times.fetch_members()
+                try:
+                    members = [m async for m in self.times.fetch_members(limit=None)]
+                except discord.HTTPException:
+                    members = list(self.times.members)
                 self.times = await to_tusk_object(self.interpreter.bot, members, "user", references=[self.times])
                 e = await self.set_as(token=self.interpreter.get_next_token(),fallback="loop_member")
                 await self.loop()
             elif loop_target_type == "categories":
                 self.times = (await ExpressionNode(self.interpreter.next_token()).create()).value
                 self.times:discord.Guild = await to_discord_object(self.interpreter.bot, self.times, "guild")
-                categories = await self.times.categories
+                categories = self.times.categories
                 self.times = await to_tusk_object(self.interpreter.bot, categories, "category", references=[self.times])
                 e = await self.set_as(token=self.interpreter.get_next_token(),fallback="loop_category")
                 await self.loop()
@@ -163,8 +93,25 @@ class LoopNode(Node):
                 self.times = await to_tusk_object(self.interpreter.bot, emojis, "emoji", references=[self.times])
                 e = await self.set_as(token=self.interpreter.get_next_token(),fallback="loop_emoji")
                 await self.loop()
-            else:
-                raise Exception(f"loop expected token KEYWORD | NUMBER got {self.token.type}")
+            elif loop_target_type == "messages":
+                channel = (await ExpressionNode(self.interpreter.next_token()).create()).value
+                channel = await to_discord_object(self.interpreter.bot, channel, "channel")
+                messages = [m async for m in channel.history(limit=100)]  # the newest 100, newest first
+                self.times = [MessageClass(m) for m in messages]
+                e = await self.set_as(token=self.interpreter.get_next_token(),fallback="loop_message")
+                await self.loop()
+        else:
+            # `loop <number> times`: the number can be any expression, like `loop n times` or `loop n + 1 times`.
+            count = (await ExpressionNode(self.token).create()).value
+            if type(count) == str and count.strip().lstrip("-").isdigit():
+                count = int(count)
+            if type(count) not in (int, float) or type(count) == bool:
+                self.interpreter.error("TypeError", f"loop needs a number of times, not {count!r}", notes=["Possible Fix: loop 3 times, or loop n times where n is a number"])
+                return self
+            self.times = range(int(count))
+            self.interpreter.expect_token("KEYWORD:times")
+            e = await self.set_as(token=self.interpreter.get_next_token())
+            await self.loop()
         return self
 
     async def set_as(self, token:Token=None,value=None,fallback="loop_item"):
@@ -183,23 +130,25 @@ class LoopNode(Node):
         return self
 
     async def loop(self):
-        from tusk.nodes.statement import StatementNode
-        from tusk.variable import Variable
         from tusk.nodes.base.name import setter
-        pos = self.interpreter.pos
-        run = True
-        for i in self.times: 
+        from tusk.nodes.block import run_block, skip_block, set_pos
+        from tusk.variable import Variable
+        items = self.times
+        # One channel, member or emoji comes back on its own, not in a list.
+        if items is None:
+            items = []
+        elif isinstance(items, Variable):
+            items = [items]
+        start = self.interpreter.pos
+        for i in items:
             setter(self.as_,i,self.interpreter)
-            end_block = False
-            self.interpreter.pos = pos
-            while end_block == False:
-                nxt_tkn = self.interpreter.next_token()
-                if nxt_tkn.type == "ENDSTRUCTURE":
-                    end_block =True
-                    break
-                elif nxt_tkn.type == "BREAKSTRUCTURE" and nxt_tkn.value == "break":
-                    run = False
-                    break
-                else:
-                    if run == True:
-                        await StatementNode(nxt_tkn).create()
+            set_pos(self.interpreter, start)
+            await run_block(self.interpreter)
+            if self.interpreter.end_found:
+                return
+            if self.interpreter.breaking:
+                self.interpreter.breaking = False
+                break
+        # Leave the interpreter just after the loop's `end`, also when the loop ran 0 times.
+        set_pos(self.interpreter, start)
+        skip_block(self.interpreter)

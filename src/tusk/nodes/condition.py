@@ -54,9 +54,9 @@ class ConditionNode(Node):
             So we'll be recieving the permission name as a keyword/string/permission token, the user/role has to be a UserClass or a RoleClass and the channel could be an id/str/channelclass
             Then we'll just check with the channel if the member has the permission
             """
-            self.interpreter.next_token()
-            if self.token.value == "cannot":
-                self.opposite = True
+            if self.interpreter.next_token().value == "cannot":
+                # `cannot` flips the answer, on top of any `not` in front.
+                self.opposite = not self.opposite
             permission_name = self.interpreter.next_token().value # permission_name
             obj = tkn1.value # user|role
             self.interpreter.expect_token("LOGIC:in")

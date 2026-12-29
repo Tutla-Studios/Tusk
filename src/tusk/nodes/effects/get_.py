@@ -13,7 +13,7 @@ class GetNode(Node):
         
     async def create(self):
         self.interpreter.debug_msg(self.token, "<- get (node) start")
-        e = self.interpreter.expect_token("KEYWORD:item|KEYWORD:character|KEYWORD:channel|KEYWORD:server|KEYWORD:user|KEYWORD:message|KEYWORD:role|KEYWORD:emoji|KEYWORD:attachment|STRING")
+        e = self.interpreter.expect_token("KEYWORD:item|KEYWORD:character|KEYWORD:channel|KEYWORD:server|KEYWORD:user|KEYWORD:member|KEYWORD:message|KEYWORD:role|KEYWORD:emoji|KEYWORD:category|KEYWORD:attachment|STRING")
         if e.type == "STRING":
             self.interpreter.expect_token("LOGIC:in")
             list_ = (await ExpressionNode(self.interpreter.next_token()).create()).value
@@ -52,7 +52,7 @@ class GetNode(Node):
                     else:
                         self.interpreter.error("ChannelNotFound", f"Channel with name '{name}' not found")
                 else:
-                    self.value = to_tusk_object(self.interpreter.bot, name, "channel")
+                    self.value = await to_tusk_object(self.interpreter.bot, name, "channel")
             elif e.value == "server":
                 if type(name) == int:
                     self.value = GuildClass(await self.interpreter.bot.fetch_guild(int(name)))
@@ -76,15 +76,19 @@ class GetNode(Node):
             elif e.value == "member":
                 self.interpreter.expect_token("LOGIC:in")
                 server = (await to_discord_object(self.interpreter.bot, (await ExpressionNode(self.interpreter.next_token()).create()).value, "guild"))
-                if type(name) == int:
+                if type(name) == int or (type(name) == str and name.isdigit()):
                     self.value = UserClass(await server.fetch_member(int(name)))
                 elif type(name) == str:
-                    for member in server.members:
-                        if member.name.lower() == name.lower():
-                            self.value = UserClass(member)
-                            break
+                    # By user name first, then by the name shown in the server.
+                    wanted = name.lower()
+                    member = next((m for m in server.members if m.name.lower() == wanted), None) \
+                        or next((m for m in server.members if m.display_name.lower() == wanted), None)
+                    if member:
+                        self.value = UserClass(member)
                     else:
-                        self.interpreter.error("MemberNotFound", f"Member with name '{name}' not found")
+                        self.interpreter.error("MemberNotFound", f"Member with name '{name}' not found", notes=["Possible Fix: finding members by name needs the Server Members intent turned on for your bot"])
+                else:
+                    self.value = UserClass(await to_discord_object(self.interpreter.bot, name, "user"))
                     
             elif e.value == "message":
                     if type(name) == int:
@@ -149,6 +153,29 @@ class GetNode(Node):
                         else:
                             self.interpreter.error("EmojiNotFound", f"Emoji with name '{name}' not found")
 
+            elif e.value == "category":
+                if type(name) == int or (type(name) == str and name.isdigit()):
+                    category = await self.interpreter.bot.fetch_channel(int(name))
+                    if type(category) == discord.CategoryChannel:
+                        self.value = CategoryClass(category)
+                    else:
+                        self.interpreter.error("CategoryNotFound", f"'{name}' is a channel, not a category")
+                elif type(name) == str:
+                    # `get category "Info" in event_server`, or in every server the bot is in.
+                    if self.interpreter.get_next_token() and self.interpreter.get_next_token().type == "LOGIC" and self.interpreter.get_next_token().value == "in":
+                        self.interpreter.next_token()
+                        guilds = [await to_discord_object(self.interpreter.bot, (await ExpressionNode(self.interpreter.next_token()).create()).value, "guild")]
+                    else:
+                        guilds = self.interpreter.bot.guilds
+                    for guild in guilds:
+                        category = next((c for c in guild.categories if c.name.lower() == name.lower()), None)
+                        if category:
+                            self.value = CategoryClass(category)
+                            break
+                    else:
+                        self.interpreter.error("CategoryNotFound", f"Category with name '{name}' not found")
+                else:
+                    self.value = await to_tusk_object(self.interpreter.bot, await to_discord_object(self.interpreter.bot, name, "category"), "category")
             elif e.value == "attachment":
                 attachment = name
                 if type(attachment) == AttachmentClass:

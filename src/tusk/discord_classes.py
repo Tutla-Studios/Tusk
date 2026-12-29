@@ -136,7 +136,7 @@ async def to_tusk_object(bot:discord.Client, obj, to_type, references=[]):
             elif type(obj) == int:
                 dobj = ChannelClass(await bot.fetch_channel(obj))
         elif to_type == "user":
-            if type(obj) == discord.User:
+            if type(obj) in (discord.User, discord.Member):
                 dobj = UserClass(obj)
             elif type(obj) == UserClass:
                 dobj = obj

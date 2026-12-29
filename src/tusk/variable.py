@@ -68,7 +68,7 @@ async def get_type_(token):
     elif type_ == bool: return "BOOL"
     elif type_ == list: return "LIST"
     elif type_ == dict: return "TSON"
-    elif type_ == None: return "NOTHING"
+    elif type_ == type(None): return "NOTHING"
     return f"<Pythonic:{str(type_)}>"
 
 def is_ordinal_number(token: Token):

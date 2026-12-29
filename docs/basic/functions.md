@@ -2,7 +2,7 @@
 title: "Functions"
 summary: "Naming a set of instructions to run again, with parameters and return."
 created: "2026-12-16"
-updated: "2026-12-28"
+updated: "2026-12-29"
 isdoc: true
 ---
 
@@ -18,7 +18,7 @@ print addnumbers 3 2
 - `function` and a name start it, `that` ends its first line and `end` closes it.
 - After the name come its parameters: the values you hand it, each a name. Inside the function each one is a variable.
 - To call it, write its name and then the values, as in `addnumbers 3 2`. A function call is a value, so you can `print` it or `set` a variable to it.
-- `return <expression>` ends the function and gives back that value. Without one, a function gives back `true`. Put `return` straight inside the function, not inside an `if` or a loop: set a variable where you decide, and return it at the end.
+- `return <expression>` ends the function and gives back that value. Without one, a function gives back `true`. `return` works anywhere in the function, also inside an `if` or a loop.
 
 *The example isn't named `add` because `add` is already an effect, for adding items to a list.*
 
@@ -36,13 +36,14 @@ print double "hi"      # TypeError
 
 ## Defaults
 
-A parameter can have a default, written with `is` after it. These parameters have to come after the ones without a default, and for now they always use their default:
+A parameter can have a default, written with `is` after it. These parameters have to come after the ones without a default. To give one a value, write its name and `is` after the other values, the same way as in the function:
 
 ```lua
 function greet name greeting is "Hello" that
     return greeting + ", " + name
 end
-print greet "Sam"      # Hello, Sam
+print greet "Sam"                     # Hello, Sam
+print greet "Sam" greeting is "Hi"    # Hi, Sam
 ```
 
 ## Functions in other files

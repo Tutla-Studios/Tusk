@@ -25,7 +25,7 @@ class StatementNode(Node):
         self.interpreter.debug_msg(self.token, "<- stmt (node) token")
         if self.interpreter.end_found:
             return False
-        if self.token.type in ["KEYWORD", "IDENTIFIER","STRUCTURE","EFFECT","LEFT_CURLY","NUMBER","STRING"]:
+        if self.token.type in ["KEYWORD", "IDENTIFIER","STRUCTURE","EFFECT","LEFT_CURLY","NUMBER","STRING","BREAKSTRUCTURE"]:
             if self.token.type == "EFFECT":
                 await EffectNode(self.token).create()
             elif self.token.type == "STRUCTURE":
@@ -48,7 +48,11 @@ class StatementNode(Node):
             elif self.token.type in ["LEFT_CURLY","NUMBER","STRING"]:
                 await ExpressionNode(self.token).create()
             elif self.token.type == "BREAKSTRUCTURE":
-                await ReturnNode(self.token).create()
+                if self.token.value == "return":
+                    await ReturnNode(self.token).create()
+                else:
+                    # `break`: the loop around this statement stops (see tusk.nodes.block).
+                    self.interpreter.breaking = True
             else: self.interpreter.error("UnexpectedToken", f"Expected KEYWORD | VALID_IDENTIFIER | STRUCTURE, got {self.interpreter.current_token.type} @tusk {self.interpreter.current_token.value}{self.token}", notes=["Possible Fix: Recheck code with documentation, you might have missed a keyword at position"])
 
         else: self.interpreter.error("UnexpectedToken", f"Expected KEYWORD | VALID_IDENTIFIER | STRUCTURE, got {self.interpreter.current_token.type} @tusk {self.interpreter.current_token.value}{self.token}", notes=["Possible Fix: Recheck code with documentation, you might have missed a keyword at position"])
